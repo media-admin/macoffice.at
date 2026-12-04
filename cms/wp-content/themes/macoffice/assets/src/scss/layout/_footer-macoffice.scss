@@ -10,6 +10,7 @@
     background:   var(--color-footer-bg);
     color:        var(--color-on-footer);
     border-top:   0;
+    padding-top:  var(--space-xl);
 
     .container {
         max-width: $container-width-wide;
@@ -29,118 +30,252 @@
         }
     }
 
+    // Hauptzeile (ab lg in einer Reihe, wie auf der bisherigen Seite):
+    // Logo + Zertifikate | Adresse | Kontakt | Öffnungszeiten | Social | QR | Rechtliches
     .site-footer__main {
-        display:               grid;
-        grid-template-columns: minmax(0, 1fr);
+        display:               flex;
+        flex-direction:        column;
         gap:                   var(--space-xl);
-        padding-bottom:        var(--space-xl);
-        border-bottom:         1px solid var(--color-footer-border);
+        padding-bottom:        var(--space-lg);
 
         @include respond-to('lg') {
-            grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) auto;
-            align-items:           start;
+            flex-direction: row;
+            flex-wrap:      wrap;
+            align-items:    flex-start;
+            gap:            var(--space-lg) var(--space-xl);
+        }
+
+        // Ab xl alles in einer Reihe, gleichmäßig über die volle Breite verteilt
+        @include respond-to('xl') {
+            flex-wrap:       nowrap;
+            justify-content: space-between;
+            gap:             var(--space-md);
         }
     }
 
-    // Marke
+    // Marke: Logo und Zertifikate nebeneinander
     .site-footer__brand {
-        display:        flex;
-        flex-direction: column;
-        gap:            var(--space-md);
+        display:     flex;
+        flex-wrap:   wrap;
+        align-items: center;
+        gap:         var(--space-md);
+
+        @include respond-to('lg') {
+            flex:        0 0 auto;
+            align-items: flex-start;
+        }
     }
 
-    .site-footer__logo { max-height: none; width: 100%; max-width: 240px; height: auto; }
+    // Logo sitzt höher als die Textblöcke (Oberkante ca. 24px über den Titeln)
+    .site-footer__logo-link {
+        @include respond-to('lg') { margin-top: calc(#{$spacing-3} * -1); }
+    }
+
+    .site-footer__logo { max-height: none; width: 100%; max-width: 12rem; height: auto; }
 
     .site-footer__certificates {
         display:     inline-block;
         line-height: 0;
 
-        img { width: 100px; height: auto; }
+        img { width: 115px; height: auto; }
     }
 
     // Kontaktblöcke
     .site-footer__contact {
-        display:               grid;
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        gap:                   var(--space-lg);
+        display:   flex;
+        flex-wrap: wrap;
+        gap:       var(--space-lg) var(--space-xl);
+
+        @include respond-to('lg') { flex: 1 1 auto; justify-content: space-between; }
+
+        // Ab xl nehmen die Blöcke direkt an der Hauptzeile teil (gleichmäßige Abstände, kein Umbruch)
+        @include respond-to('xl') {
+            display:     contents;
+            white-space: nowrap;
+        }
     }
 
+    // Titel mit Symbol und Unterstreichung (Adresse, Öffnungszeiten)
     .site-footer__block-title {
-        margin:         0 0 $spacing-2;
-        font-size:      var(--text-sm);
-        font-weight:    $font-weight-semibold;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color:          var(--color-on-footer-muted);
+        display:         flex;
+        align-items:     center;
+        gap:             $spacing-1;
+        margin:          0 0 $spacing-1;
+        font-size:       var(--text-sm);
+        font-weight:     $font-weight-bold;
+        letter-spacing:  0.04em;
+        color:           var(--color-on-footer);
+
+        span {
+            text-decoration:        underline;
+            text-underline-offset:  0.2em;
+        }
     }
+
+    .site-footer__icon { flex-shrink: 0; }
 
     .site-footer__address,
     .site-footer__hours,
-    .site-footer__list { font-style: normal; margin: 0; font-size: var(--text-base); line-height: 1.7; }
+    .site-footer__list {
+        font-style:     normal;
+        margin:         0;
+        font-size:      var(--text-sm);
+        line-height:    1.6;
+        letter-spacing: 0.04em;
+    }
 
-    .site-footer__list { list-style: none; padding: 0; }
-
-    .site-footer__social {
-        display:    flex;
-        flex-wrap:  wrap;
-        gap:        $spacing-2;
-        margin:     0;
-        padding:    0;
+    // Kontaktliste: Symbol links vom Text, Telefonnummer fett
+    .site-footer__list {
         list-style: none;
+        padding:    0;
+
+        li { margin: 0; }
+
+        a {
+            display:     inline-flex;
+            align-items: center;
+            gap:         $spacing-1;
+        }
+
+        .site-footer__list-item--phone { font-weight: $font-weight-bold; }
+    }
+
+    // Social-Icons: untereinander, ohne Rahmen
+    .site-footer__social {
+        display:        flex;
+        flex-direction: column;
+        gap:            calc(#{$spacing-1} * 0.5);
+        margin:         0;
+        padding:        0;
+        list-style:     none;
+
+        li { margin: 0; }
 
         a {
             display:         inline-flex;
             align-items:     center;
             justify-content: center;
-            width:           44px;
-            height:          44px;
-            border:          1px solid var(--color-footer-border);
-            border-radius:   $radius-full;
+            width:           1.5rem;
+            height:          1.5rem;
         }
+
+        svg { width: 1.5rem; height: 1.5rem; }
     }
 
     // Der QR-Code besteht aus weißen Modulen und ist für den dunklen Footer gezeichnet.
     .site-footer__vcard {
         display:       inline-block;
-        justify-self:  start;
+        flex:          0 0 auto;
         padding:       $spacing-1;
         border:        1px solid var(--color-footer-border);
-        border-radius: $radius-md;
+        border-radius: $radius-sm;
         line-height:   0;
 
-        img { width: 96px; height: 96px; }
+        img { width: 72px; height: 72px; }
     }
 
-    // Navigation (Menü "footer")
+    // Rechtliches: untereinander, fett; Fernwartung als grauer Button
+    .site-footer__legal {
+        flex: 0 0 auto;
+
+        .footer-legal__list {
+            display:        flex;
+            flex-direction: column;
+            align-items:    flex-start;
+            gap:            calc(#{$spacing-1} * 1.25);
+            margin:         0;
+            padding:        0;
+            list-style:     none;
+        }
+
+        li { margin: 0; }
+
+        // Trennpunkte des Kits entfallen
+        li:not(:last-child) > a::after { content: none; }
+
+        a {
+            font-size:      var(--text-sm);
+            font-weight:    $font-weight-bold;
+            line-height:    1.6;
+            letter-spacing: 0.04em;
+            color:          var(--color-on-footer);
+            text-decoration: none;
+
+            &:hover,
+            &:focus-visible {
+                color:           var(--color-footer-accent);
+                text-decoration: none;
+            }
+        }
+
+        // Der Text steht bündig mit AGBs/Impressum/Datenschutz, die Button-Fläche ragt links um das Padding heraus
+        a[href*="fernwartung"] {
+            display:       inline-block;
+            margin-top:    calc(#{$spacing-1} * 1.25); // verdoppelt den Abstand zu "Datenschutz" (Listen-Gap + dieser Wert)
+            margin-left:   calc(#{$spacing-1} * -2.5);
+            padding:       $spacing-1 calc(#{$spacing-1} * 2.5);
+            border-radius: $radius-full;
+            background:    var(--color-bar-bg);
+            color:         var(--color-on-footer);
+            font-weight:   $font-weight-bold;
+
+            &:hover,
+            &:focus-visible {
+                background: color-mix(in srgb, var(--color-bar-bg) 85%, var(--color-white));
+                color:      var(--color-on-bar);
+            }
+        }
+    }
+
+    // Navigation (Menü "footer"), falls vorhanden: eigene Zeile
     .site-footer__nav {
-        grid-column: 1 / -1;
+        flex: 1 1 100%;
 
         a { color: var(--color-on-footer); }
     }
 
-    // Unterer Bereich
+    // Unterer Bereich: zentriert, ohne Linie, kompakt und dicht unter der Hauptzeile
     .site-footer__bottom {
-        flex-wrap:       wrap;
-        gap:             var(--space-sm);
-        justify-content: space-between;
-        padding-top:     var(--space-md);
+        display:         block;
+        padding-top:     var(--space-xs);
+        text-align:      center;
+    }
+
+    // Ab xl rückt der Bereich unter die Adressblöcke hoch (die Rechtliches-Spalte ist rechts daneben)
+    @include respond-to('xl') {
+        .site-footer__main { padding-bottom: 0; }
+
+        .site-footer__bottom {
+            padding-top: 0;
+            margin-top:  calc(#{$spacing-3} * -1);
+        }
     }
 
     .site-footer__copyright {
-        color:     var(--color-on-footer-muted);
-        font-size: var(--text-sm);
+        margin:         0;
+        color:          var(--color-on-footer);
+        font-size:      var(--text-xs);
+        line-height:    1.4;
+        letter-spacing: 0.03em;
     }
 
-    .site-footer__tagline { display: block; }
+    .site-footer__tagline {
+        display:        block;
+        margin-top:     calc(#{$spacing-1} * 0.25);
+        color:          var(--color-on-footer);
+        font-size:      calc(var(--text-xs) * 0.92);
+        line-height:    1.4;
+        letter-spacing: 0.03em;
+    }
 
-    .footer-legal a,
     .site-footer__credit a { color: var(--color-on-footer-muted); }
 
-    .footer-legal a:hover,
     .site-footer__credit a:hover { color: var(--color-footer-accent); }
 
     .site-footer__credit {
-        padding-top: var(--space-sm);
+        margin-top:  var(--space-md);
+        padding-top: 0;
+        border-top:  0;
         font-size:   var(--text-xs);
         color:       var(--color-on-footer-muted);
         text-align:  center;

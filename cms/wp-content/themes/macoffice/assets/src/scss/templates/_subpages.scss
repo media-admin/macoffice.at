@@ -1,0 +1,59 @@
+@use '../abstracts' as *;
+
+// =============================================================================
+// macoffice: Unterseiten (alle Seiten außer der Startseite)
+// Breite und Überschriften wie auf der Startseite bzw. der bisherigen Live-Seite.
+// Nur Tokens, keine festen Farbwerte.
+// =============================================================================
+
+// ── Content-Breite ────────────────────────────────────────────────────────────
+// Wie Header, Footer und Startseite: nahezu volle Breite statt 1200px (Live-Seite hat keine Maximalbreite).
+// Die Page-Builder-Templates setzen eigene 1200px, deshalb dort ebenfalls überschrieben.
+.container,
+.page-builder .container,
+.page-builder-acf .container,
+.agency-homepage .container {
+    max-width: $container-width-wide;
+}
+
+// ── Überschriften im Inhalt ───────────────────────────────────────────────────
+// Selektor mit body:not(.home): schlägt die Kit-Regeln in templates/single (.single-post__content.entry-content h2/h3)
+// und lässt die Startseite mit ihren eigenen Überschriften unberührt.
+body:not(.home) .entry-content {
+    // H2: wie die Abschnittsüberschriften der Startseite (fett, dahinter eine dünne Linie bis zum rechten Rand)
+    h2 {
+        display:     flex;
+        align-items: center;
+        gap:         $spacing-2;
+        margin:      var(--space-xl) 0 var(--space-sm);
+        font-size:   var(--text-3xl);
+        font-weight: $font-weight-bold;
+        line-height: 1.6;
+        color:       var(--color-text);
+
+        &::after {
+            content:    "";
+            flex:       1 1 auto;
+            min-width:  $spacing-4;
+            height:     2px;
+            background: currentColor;
+            opacity:    0.8;
+        }
+    }
+
+    // H3: wie auf der bisherigen Seite (dünne Schrift, rote Linie direkt unter dem Text, nur so breit wie der Text)
+    h3 {
+        display:        inline-block;
+        max-width:      100%;
+        margin:         var(--space-lg) 0 var(--space-sm);
+        padding-bottom: calc(#{$spacing-1} * 0.25);
+        border-bottom:  2px solid var(--color-primary);
+        font-size:      var(--text-xl);
+        font-weight:    $font-weight-light;
+        line-height:    1.6;
+        color:          var(--color-text);
+    }
+
+    > h2:first-child,
+    > h3:first-child { margin-top: 0; }
+}

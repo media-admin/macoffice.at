@@ -46,18 +46,52 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     text-align: center;
   }
 
-  &__header {
-    max-width: 48rem;
-    margin: 0 auto $spacing-8;
-    text-align: center;
+  // "Fehler melden": kleiner Button, dunkelgrau (Farbe der Top-Leiste) mit hellgrauem Text
+  &__error-button {
+    display: inline-flex;
+    align-items: center;
+    padding: calc(#{$spacing-1} * 0.75) calc(#{$spacing-1} * 2.5);
+    border: 0;
+    border-radius: $radius-full;
+    background: var(--color-bar-bg);
+    color: var(--color-on-footer-muted);
+    font-size: var(--text-xs);
+    font-weight: $font-weight-medium;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-bar-bg) 85%, var(--color-white));
+      color: var(--color-on-bar);
+    }
+
+    @include focus-ring;
   }
 
+  &__header {
+    margin: 0 0 $spacing-6;
+  }
+
+  // Wie auf der bisherigen Seite: linksbündig, fett, dahinter eine dünne Linie bis zum rechten Rand
   &__title {
-    margin: 0 0 $spacing-3;
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    margin: 0 0 $spacing-2;
     font-size: var(--text-3xl);
-    font-weight: $font-weight-semibold;
-    line-height: $line-height-tight;
+    font-weight: $font-weight-bold;
+    line-height: 1.6;
     color: var(--color-text);
+
+    &::after {
+      content: "";
+      flex: 1 1 auto;
+      min-width: $spacing-4;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.8;
+    }
   }
 
   &__intro {
@@ -76,6 +110,19 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
 .home-card {
   @include card-base;
   height: 100%;
+  // Wie auf der bisherigen Seite: graue Karte (leicht dunkler als der Hintergrund) mit weichem Schatten.
+  // Aus Tokens abgeleitet, damit der Dunkelmodus automatisch mitzieht.
+  background: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
+  border-radius: $radius-lg;
+  box-shadow:
+    0 10px 36px 0 color-mix(in srgb, var(--color-black) 16%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-black) 6%, transparent);
+
+  &:hover {
+    box-shadow:
+      0 14px 40px 0 color-mix(in srgb, var(--color-black) 20%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-black) 8%, transparent);
+  }
 
   &__link {
     display: flex;
@@ -89,33 +136,47 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     @include focus-ring;
   }
 
+  // Vortitel: grau, fett, normale Schrift (nicht mehr rote Großbuchstaben)
   &__pretitle {
     margin: 0;
-    font-size: var(--text-xs);
-    font-weight: $font-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-primary-text);
-  }
-
-  &__title {
-    margin: 0;
     font-size: var(--text-lg);
-    font-weight: $font-weight-semibold;
+    font-weight: $font-weight-bold;
     line-height: $line-height-tight;
-    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
   }
 
+  // Titel: groß, fett, rot
+  &__title {
+    margin: $spacing-1 0;
+    font-size: var(--text-3xl);
+    font-weight: $font-weight-bold;
+    line-height: $line-height-tight;
+    color: var(--color-primary-text);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  // Untertitel: klein, mit Buchstabenabstand
   &__subtitle {
     margin: 0;
+    font-size: var(--text-sm);
+    font-weight: $font-weight-medium;
+    letter-spacing: 0.1em;
     color: var(--color-text-muted);
+  }
+
+  // Rote Punktlinie unter dem Untertitel (immer vorhanden, auch ohne Untertitel)
+  &__dots {
+    display: block;
+    width: 3.25rem;
+    margin: $spacing-1 0 $spacing-2;
+    border-bottom: 4px dotted var(--color-primary-text);
   }
 
   &__media {
     display: block;
     margin-top: auto;
-    padding-top: $spacing-2;
-    border-top: 1px dotted var(--color-border);
+    padding-top: $spacing-1;
   }
 
   &__image {
@@ -127,9 +188,11 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     object-fit: contain;
   }
 
+  // Auszug in voller Länge (wie auf der bisherigen Seite), kein Abschneiden nach drei Zeilen
   &__text {
-    @include line-clamp(3);
-    font-size: var(--text-sm);
+    padding-top: $spacing-2;
+    font-size: var(--text-base);
+    line-height: 1.6;
     color: var(--color-text-muted);
   }
 }
@@ -151,11 +214,7 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
 
   &--cards {
     @include respond-to('sm') { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    @include respond-to('lg') { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-
-  // Auf Unterseiten (Container 1200px, z. B. Business) drei statt vier Karten pro Zeile: sonst werden die Karten zu schmal
-  .entry-content &--cards {
+    // Drei Karten pro Zeile (Startseite und Unterseiten), die Texte der Karten brauchen die Breite
     @include respond-to('lg') { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
@@ -232,11 +291,14 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     @include focus-ring;
   }
 
+  // Symbole halb so groß wie die Kachel (vorher volle Breite)
   &__media {
     display: block;
-    width: 100%;
+    width: 50%;
   }
 
+  // Die Symbole sind schwarz: dunkelgrau über Deckkraft (Grau der Top-Leiste), im Dunkelmodus
+  // invertiert, dann entsprechend hellgrau
   &__image {
     display: block;
     width: 100%;
@@ -244,8 +306,8 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     height: auto;
     aspect-ratio: 1 / 1;
     object-fit: contain;
+    opacity: 0.68;
 
-    // Die Symbole sind schwarz: im Dunkelmodus weiß, sonst schwarz auf dunklem Grund
     [data-theme="dark"] & { filter: invert(1); }
   }
 

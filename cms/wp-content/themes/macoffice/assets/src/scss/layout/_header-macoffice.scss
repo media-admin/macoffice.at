@@ -13,9 +13,55 @@
     max-width: $container-width-wide;
 }
 
-// Marken-Linie unter dem Header (wie auf der bisherigen Seite)
-.site-header {
+// Marken-Linie unter dem Header (wie auf der bisherigen Seite).
+// Mit "header." statt nur ".site-header": layout/navigation wird später geladen und setzt dort
+// border-bottom: 1px solid var(--color-border). Bei gleicher Spezifität gewann diese Regel,
+// die rote Linie war dadurch nie sichtbar.
+header.site-header {
     border-bottom: 3px solid var(--color-primary);
+}
+
+// Schmalerer Header ab Desktop-Breite (unter lg gelten die kompakten Mobil-Regeln aus layout/navigation).
+// Vorher: .site-header 16px + .site-navigation 32px Padding oben/unten, Menüpunkte mit 32px seitlich.
+// Jetzt: Gesamthöhe ca. 86px inkl. Linie. Die Menüpunkte behalten ihre Höhe (Untermenüs hängen an ihnen).
+@include respond-to('lg') {
+    header.site-header {
+        padding: 0;
+    }
+
+    // Logo bestimmt die Höhe: kleiner (Seed/ACF liefert 200px), dafür viel Luft oben und unten.
+    // Alles andere (Zertifikate, Menü, Aktionen) sitzt unten bündig mit dem Logo, nicht mittig.
+    header.site-header .site-navigation {
+        align-items:   flex-end;
+        padding-block: $spacing-2;
+    }
+
+    header.site-header .site-logo__img--desktop {
+        width: 10rem;
+    }
+
+    // Menü: mehr Abstand zu den Zertifikaten. Die Menütexte richten sich am Schriftzug "macs work easier" im Logo
+    // aus, nicht an der Logo-Unterkante (die Klammer im Logo ragt ca. 11px unter den Schriftzug).
+    // Link-Padding unten 11px + ca. 7px Zeilenabstand/Unterlänge = Schriftunterkante ca. 18px über der Logo-Unterkante
+    // (= Oberkante des Schriftzugs "macs work easier"). Zum Feinjustieren nur diesen Padding-Wert ändern.
+    header.site-header .primary-menu {
+        margin-left: $spacing-6;
+    }
+
+    header.site-header .primary-menu > ul > li > a {
+        padding: $spacing-1 $spacing-3 calc(#{$spacing-1} * 1.375);
+    }
+
+    // Zertifikate: Unterkante auf der gleichen Linie wie die Schriftunterkante der Menüpunkte (ca. 18px über der Logo-Unterkante)
+    header.site-header .site-header__certificates {
+        margin-bottom: calc(#{$spacing-1} * 2.25);
+    }
+
+    // Suche und Umschalter: Unterkante 8px über der Logo-Unterkante
+    header.site-header .site-header__actions {
+        align-self:    flex-end;
+        margin-bottom: $spacing-1;
+    }
 }
 
 // Top-Leiste: kompakt und einzeilig ab Desktop-Breite
@@ -38,10 +84,14 @@
 
 // ── Apple-Zertifikate ─────────────────────────────────────────────────────────
 
+// Der Trennstrich (border-left) ist genau so hoch wie die Zertifikate: kein vertikales Padding,
+// Position unten bündig mit dem Logo (align-self statt Zentrierung im Header).
 .site-header__certificates {
     display:     none;
     align-items: center;
+    align-self:  flex-end;
     margin-left: var(--space-md);
+    padding-block: 0;
     padding-left: var(--space-md);
     border-left: 1px solid var(--color-border);
     line-height: 0;
@@ -56,7 +106,7 @@
 }
 
 .site-header__certificates-img {
-    height:    32px;
+    height:    1.8rem;   // ca. 10 % größer als zuvor (26px)
     width:     auto;
     max-width: none;
 
@@ -81,7 +131,7 @@
     display:     flex;
     align-items: center;
     align-self:  center;
-    gap:         $spacing-1;
+    gap:         calc(#{$spacing-1} * 1.5);
     margin-left: auto;
 }
 
@@ -89,15 +139,22 @@
     display:         inline-flex;
     align-items:     center;
     justify-content: center;
-    width:           44px;   // WCAG 2.5.5
-    height:          44px;
+    width:           36px;   // WCAG 2.2 AA (2.5.8) verlangt mindestens 24px
+    height:          36px;
     padding:         0;
-    border:          1px solid transparent;
+    border:          1px solid currentColor;   // dünner Kreis in der Farbe des Symbols
     border-radius:   $radius-full;
     background:      transparent;
-    color:           var(--color-text);
+    color:           var(--color-text);        // Dunkelgrau (Dunkelmodus: hell)
     cursor:          pointer;
     transition:      background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    // Schlankere Linienführung der Symbole (im Markup stroke-width 2)
+    svg {
+        width:        16px;   // im Markup 20px
+        height:       16px;
+        stroke-width: 1.5;
+    }
 
     &:hover {
         background: var(--color-hover-bg);

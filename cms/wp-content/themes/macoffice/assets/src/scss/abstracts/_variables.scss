@@ -192,8 +192,10 @@ $color-input-bg:   $color-white;
   --color-light:          #{$color-light};
 
   // Text
-  --color-text:           #{$color-dark};
-  --color-text-muted:     #{$color-grey-dark};
+  // Schrift: das Grau der Top-Leiste statt Fast-Schwarz (Menü, Überschriften, Fließtext).
+  // Gedämpft etwas heller; mindestens 4,5:1 auf Weiß, #f5f5f5 und den grauen Karten (#ececec).
+  --color-text:           #{$color-bar-bg};
+  --color-text-muted:     #656363;
   --color-text-light:     #{$color-grey};
   --color-text-secondary: #{$color-grey-dark};   // Alias für --color-text-muted
 

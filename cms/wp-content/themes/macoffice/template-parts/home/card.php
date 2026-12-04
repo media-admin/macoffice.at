@@ -17,6 +17,7 @@ $subtitle = function_exists( 'get_field' ) ? get_field( 'post-subtitle', $post_i
         <?php if ( $subtitle ) : ?>
             <p class="home-card__subtitle"><?php echo esc_html( $subtitle ); ?></p>
         <?php endif; ?>
+        <span class="home-card__dots" aria-hidden="true"></span>
         <?php if ( has_post_thumbnail() ) : ?>
             <span class="home-card__media">
                 <?php the_post_thumbnail( 'large', array( 'class' => 'home-card__image', 'loading' => 'lazy' ) ); ?>

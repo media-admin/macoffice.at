@@ -37,7 +37,7 @@ if ( ! $query->have_posts() ) {
 
         <?php if ( 'slider' === $variant ) : ?>
             <div class="home-slider">
-                <div class="carousel swiper" data-slides="4" data-tablet="2" data-mobile="1" data-space="24" data-loop="false">
+                <div class="carousel swiper" data-slides="3" data-tablet="2" data-mobile="1" data-space="24" data-loop="false">
                     <div class="swiper-wrapper">
                         <?php while ( $query->have_posts() ) : $query->the_post(); ?>
                             <div class="swiper-slide"><?php get_template_part( 'template-parts/home/card' ); ?></div>

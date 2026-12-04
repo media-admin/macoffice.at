@@ -9,7 +9,7 @@ if ( ! shortcode_exists( 'contact-form-7' ) ) {
 ?>
 <section class="home-section home-section--error-report">
     <div class="container">
-        <button type="button" class="btn btn--outline" data-modal-trigger="error-report-modal"><?php esc_html_e( 'Fehler melden', 'macoffice' ); ?></button>
+        <button type="button" class="home-section__error-button" data-modal-trigger="error-report-modal"><?php esc_html_e( 'Fehler melden', 'macoffice' ); ?></button>
     </div>
 </section>
 

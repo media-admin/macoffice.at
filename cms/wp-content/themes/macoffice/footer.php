@@ -10,6 +10,23 @@ $ft_extras   = macoffice_contact_extras();
 $ft_hours_lines = ( ! empty( $ft_hours['enable'] ) && ! empty( $ft_hours['text'] ) )
     ? array_filter( array_map( 'trim', preg_split( '/\s*[|\n]\s*/', $ft_hours['text'] ) ) )
     : array();
+// Öffnungszeiten ausschreiben ("Mo - Fr 10 - 18 Uhr" → "Montag - Freitag von 10 - 18 Uhr"), andere Texte bleiben unverändert
+$ft_hours_lines = array_map( function ( $line ) {
+    $line = preg_replace( '/^Mo\s*-\s*Fr\s+/u', 'Montag - Freitag von ', $line );
+    $line = preg_replace( '/^Sa\s+/u', 'Samstag von ', $line );
+    return $line;
+}, $ft_hours_lines );
+// Linien-Symbole (Feather-Stil, wie in der Top-Leiste)
+$ft_icon = function ( $paths ) {
+    return '<svg class="site-footer__icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $paths . '</svg>';
+};
+$ft_icons = array(
+    'map'   => '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+    'clock' => '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    'phone' => '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.53 2 2 0 0 1 3.6 1.37h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    'mail'  => '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+    'chat'  => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+);
 $ft_social_icons = array(
     'facebook'  => array( 'Facebook',  '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>', 'fill' ),
     'instagram' => array( 'Instagram', '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>', 'stroke' ),
@@ -37,7 +54,7 @@ $ft_social_icons = array(
 
                 <?php if ( ! empty( $ft_address['enable'] ) && ( ! empty( $ft_address['street'] ) || ! empty( $ft_address['city'] ) ) ) : ?>
                 <div class="site-footer__block">
-                    <h2 class="site-footer__block-title"><?php esc_html_e( 'Adresse', 'macoffice' ); ?></h2>
+                    <h2 class="site-footer__block-title"><?php echo $ft_icon( $ft_icons['map'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Adresse', 'macoffice' ); ?></span></h2>
                     <address class="site-footer__address">
                         <?php
                         $ft_addr_html = esc_html( $ft_address['street'] ?? '' ) . '<br>' . esc_html( $ft_address['city'] ?? '' );
@@ -51,23 +68,23 @@ $ft_social_icons = array(
                 <?php endif; ?>
 
                 <div class="site-footer__block">
-                    <h2 class="site-footer__block-title"><?php esc_html_e( 'Kontakt', 'macoffice' ); ?></h2>
+                    <h2 class="sr-only"><?php esc_html_e( 'Kontakt', 'macoffice' ); ?></h2>
                     <ul class="site-footer__list">
                         <?php if ( ! empty( $ft_phone['enable'] ) && ! empty( $ft_phone['number'] ) ) : ?>
-                        <li><a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $ft_phone['number'] ) ); ?>"><?php echo esc_html( ! empty( $ft_phone['display'] ) ? $ft_phone['display'] : $ft_phone['number'] ); ?></a></li>
+                        <li class="site-footer__list-item--phone"><a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $ft_phone['number'] ) ); ?>"><?php echo $ft_icon( $ft_icons['phone'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( ! empty( $ft_phone['display'] ) ? $ft_phone['display'] : $ft_phone['number'] ); ?></span></a></li>
                         <?php endif; ?>
                         <?php if ( ! empty( $ft_email['enable'] ) && ! empty( $ft_email['address'] ) ) : ?>
-                        <li><a href="mailto:<?php echo esc_attr( $ft_email['address'] ); ?>"><?php echo esc_html( $ft_email['address'] ); ?></a></li>
+                        <li><a href="mailto:<?php echo esc_attr( $ft_email['address'] ); ?>"><?php echo $ft_icon( $ft_icons['mail'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $ft_email['address'] ); ?></span></a></li>
                         <?php endif; ?>
                         <?php if ( ! empty( $ft_extras['emergency_email'] ) ) : ?>
-                        <li><a href="mailto:<?php echo esc_attr( $ft_extras['emergency_email'] ); ?>"><?php esc_html_e( 'Notfall', 'macoffice' ); ?></a></li>
+                        <li><a href="mailto:<?php echo esc_attr( $ft_extras['emergency_email'] ); ?>"><?php echo $ft_icon( $ft_icons['chat'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Notfall', 'macoffice' ); ?></span></a></li>
                         <?php endif; ?>
                     </ul>
                 </div>
 
                 <?php if ( $ft_hours_lines ) : ?>
                 <div class="site-footer__block">
-                    <h2 class="site-footer__block-title"><?php esc_html_e( 'Öffnungszeiten', 'macoffice' ); ?></h2>
+                    <h2 class="site-footer__block-title"><?php echo $ft_icon( $ft_icons['clock'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Öffnungszeiten', 'macoffice' ); ?></span></h2>
                     <p class="site-footer__hours"><?php echo implode( '<br>', array_map( 'esc_html', $ft_hours_lines ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
                 </div>
                 <?php endif; ?>
@@ -76,7 +93,7 @@ $ft_social_icons = array(
                 $ft_has_social = ! empty( $ft_social['enable'] ) || ! empty( $ft_extras['whatsapp_url'] );
                 if ( $ft_has_social ) : ?>
                 <div class="site-footer__block site-footer__block--social">
-                    <h2 class="site-footer__block-title"><?php esc_html_e( 'Folgen Sie uns', 'macoffice' ); ?></h2>
+                    <h2 class="sr-only"><?php esc_html_e( 'Folgen Sie uns', 'macoffice' ); ?></h2>
                     <ul class="site-footer__social">
                         <?php foreach ( $ft_social_icons as $key => $icon ) :
                             if ( empty( $ft_social['enable'] ) || empty( $ft_social[ $key ] ) ) continue;
@@ -97,6 +114,21 @@ $ft_social_icons = array(
                 <img src="<?php echo esc_url( macoffice_branding_url( 'vcard-qr.svg' ) ); ?>" alt="<?php esc_attr_e( 'QR-Code zur Visitenkarte', 'macoffice' ); ?>" width="96" height="96" loading="lazy">
             </a>
             <?php endif; ?>
+
+            <?php // ── Rechtliches (AGBs, Impressum, Datenschutz, Fernwartung) als rechte Spalte ── ?>
+            <?php
+            if ( has_nav_menu( 'footer-legal' ) ) :
+                wp_nav_menu( array(
+                    'theme_location'       => 'footer-legal',
+                    'menu_class'           => 'footer-legal__list',
+                    'container'            => 'nav',
+                    'container_class'      => 'site-footer__legal footer-legal',
+                    'container_aria_label' => __( 'Rechtliche Links', 'macoffice' ),
+                    'depth'                => 1,
+                    'fallback_cb'          => false,
+                ) );
+            endif;
+            ?>
 
             <?php
             if ( has_nav_menu( 'footer' ) ) :
@@ -122,20 +154,6 @@ $ft_social_icons = array(
                     <span class="site-footer__tagline"><?php echo esc_html( $ft_extras['tagline'] ); ?></span>
                 <?php endif; ?>
             </p>
-
-            <?php
-            if ( has_nav_menu( 'footer-legal' ) ) :
-                wp_nav_menu( array(
-                    'theme_location'       => 'footer-legal',
-                    'menu_class'           => 'footer-legal__list',
-                    'container'            => 'nav',
-                    'container_class'      => 'footer-legal',
-                    'container_aria_label' => __( 'Rechtliche Links', 'macoffice' ),
-                    'depth'                => 1,
-                    'fallback_cb'          => false,
-                ) );
-            endif;
-            ?>
 
         </div><!-- .site-footer__bottom -->
 
@@ -166,7 +184,7 @@ if ( function_exists('get_field') && get_field('btt_enabled', 'option') ) : ?>
     type="button"
 >
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <polyline points="18 15 12 9 6 15"></polyline>
+        <line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>
     </svg>
 </button>
 <?php endif; ?>

@@ -6,19 +6,24 @@
   bottom: 1.5rem;
   right: 1.5rem;
   z-index: 999;
-  width: 50px;
-  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  line-height: 0;
   border-radius: $radius-full;
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
+  // Umriss statt Fläche: roter Kreis mit rotem Pfeil, Inhalt dahinter bleibt sichtbar
+  background: transparent;
+  color: var(--color-primary-text);
+  border: 2px solid var(--color-primary-text);
   font-size: 24px;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
   transform: translateY(20px);
   transition: all $transition-base;
-  box-shadow: $shadow-lg;
   
   &.is-visible {
     opacity: 1;
@@ -28,7 +33,19 @@
   
   &:hover {
     transform: translateY(-5px);
-    box-shadow: $shadow-xl;
+    background: color-mix(in srgb, var(--color-primary-text) 12%, transparent);
+  }
+
+  // Pfeil als Linie in der Schriftfarbe des Buttons
+  svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   // Kein Overlap mehr mit .theme-toggle möglich - Toggle sitzt seit

@@ -20,9 +20,9 @@ Ende.
 
 ---
 
-## [Unreleased]
+## [1.41.0] - 2026-11-30
 
-### media-lab-agency-core (geplant: 1.41.0)
+### media-lab-agency-core 1.41.0
 
 #### Added
 - **Hardening-Modul (`inc/hardening.php`, Klasse `MLA_Hardening`): Plugin-/Theme-Installation im Backend gesperrt.** Auslöser: Vorfall vom 25.11.2026 auf `at.media-lab.dev` (Hetzner-Malware-Meldung, Ticket 2026112603015684) — eine Webshell wurde als Plugin per `wp-admin/update.php?action=upload-plugin` mit gültiger Admin-Session hochgeladen. Dasselbe Muster gab es zuvor bei ib-mosbacher.at.
@@ -33,6 +33,7 @@ Ende.
   - Aufruf von `plugin-install.php`, `theme-install.php`, `plugin-editor.php`, `theme-editor.php` zeigt eine verständliche Sperr-Meldung statt der generischen WordPress-Fehlermeldung.
   - **Ausnahmen nur per Code, nie per Datenbank-Option** (sonst könnte ein Angreifer mit Admin-Rechten den Schutz selbst abschalten): `define( 'MLA_ALLOW_FILE_MODS', true );` in der `wp-config.php` (temporär, für Backend-Installationen), `WP_ENVIRONMENT_TYPE` = `local` oder `development` (lokale Entwicklung mit Valet), Filter `mla_hardening_active`.
 - **Security Scanner: neuer Hardening-Check „Plugin-/Theme-Installation im Backend gesperrt"** (`file_mods_blocked`). `ok` = aktiv, `warn` = lokale/Development-Umgebung, `fail` = per Konstante oder Filter abgeschaltet (löst die Alarm-Mail des wöchentlichen Scans aus, damit `MLA_ALLOW_FILE_MODS` nicht vergessen wird).
+- **Filter `media_lab_hero_use_featured_image`** (`inc/hero-image.php`): Das Featured Image ist der letzte Fallback für das Hero-Bild. Mit `add_filter( 'media_lab_hero_use_featured_image', '__return_false' );` schaltet ein Projekt das ab, z. B. wenn Beitragsbilder nicht im Hero-Format vorliegen. Standard bleibt `true`, bestehende Seiten ändern sich nicht.
 
 #### Hinweise
 - Neue Plugins und Themes kommen nur noch per SFTP/Git auf den Server. Auf lokalen Installationen `define( 'WP_ENVIRONMENT_TYPE', 'local' );` in die `wp-config.php` setzen.

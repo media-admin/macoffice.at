@@ -176,7 +176,7 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
             ?>
             <span class="top-header__item top-header__email">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                <a href="mailto:<?php echo esc_attr( $th_email['address'] ); ?>">
+                <a href="mailto:<?php echo esc_attr( $th_email['address'] ); ?>" data-modal-trigger="email-info-modal">
                     <?php echo esc_html( $th_email['address'] ); ?>
                 </a>
             </span>
@@ -215,7 +215,7 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
             <?php if ( ! empty( $mo_extras['emergency_email'] ) ) : ?>
             <span class="top-header__item top-header__emergency">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <a href="mailto:<?php echo esc_attr( $mo_extras['emergency_email'] ); ?>"><?php esc_html_e( 'Notfall', 'macoffice' ); ?></a>
+                <a href="mailto:<?php echo esc_attr( $mo_extras['emergency_email'] ); ?>" data-modal-trigger="email-emergency-modal"><?php esc_html_e( 'Notfall', 'macoffice' ); ?></a>
             </span>
             <?php endif; ?>
             <?php if ( ! empty( $mo_extras['remote_support_url'] ) ) : ?>

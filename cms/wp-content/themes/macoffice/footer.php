@@ -34,6 +34,11 @@ $ft_social_icons = array(
     'youtube'   => array( 'YouTube',   '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>', 'stroke' ),
 );
 ?>
+<?php
+// „Fehler melden“: auf jeder Seite ganz unten, direkt vor dem Footer
+get_template_part( 'template-parts/components/error-report' );
+?>
+
 <footer class="site-footer site-footer--macoffice">
     <div class="container">
 
@@ -74,10 +79,10 @@ $ft_social_icons = array(
                         <li class="site-footer__list-item--phone"><a href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $ft_phone['number'] ) ); ?>"><?php echo $ft_icon( $ft_icons['phone'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( ! empty( $ft_phone['display'] ) ? $ft_phone['display'] : $ft_phone['number'] ); ?></span></a></li>
                         <?php endif; ?>
                         <?php if ( ! empty( $ft_email['enable'] ) && ! empty( $ft_email['address'] ) ) : ?>
-                        <li><a href="mailto:<?php echo esc_attr( $ft_email['address'] ); ?>"><?php echo $ft_icon( $ft_icons['mail'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $ft_email['address'] ); ?></span></a></li>
+                        <li><a href="mailto:<?php echo esc_attr( $ft_email['address'] ); ?>" data-modal-trigger="email-info-modal"><?php echo $ft_icon( $ft_icons['mail'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php echo esc_html( $ft_email['address'] ); ?></span></a></li>
                         <?php endif; ?>
                         <?php if ( ! empty( $ft_extras['emergency_email'] ) ) : ?>
-                        <li><a href="mailto:<?php echo esc_attr( $ft_extras['emergency_email'] ); ?>"><?php echo $ft_icon( $ft_icons['chat'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Notfall', 'macoffice' ); ?></span></a></li>
+                        <li><a href="mailto:<?php echo esc_attr( $ft_extras['emergency_email'] ); ?>" data-modal-trigger="email-emergency-modal"><?php echo $ft_icon( $ft_icons['chat'] ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><?php esc_html_e( 'Notfall', 'macoffice' ); ?></span></a></li>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -174,6 +179,11 @@ $ft_social_icons = array(
 </footer>
 
 </div><!-- #page -->
+
+<?php
+// Kontakt-Modals: Fehler melden, E-Mail an macoffice, Notfall-Support (Contact Form 7)
+get_template_part( 'template-parts/components/contact-modals' );
+?>
 
 <?php
 // ── Back-to-Top Button ────────────────────────────────────────────────────

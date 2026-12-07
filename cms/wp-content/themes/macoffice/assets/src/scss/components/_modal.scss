@@ -151,3 +151,172 @@
   }
 }
 
+
+// ── Formular-Modals (Fehler melden, E-Mail an macoffice, Notfall-Support) ─────
+// Wie auf der bisherigen Seite: Fenster fast über die ganze Bildschirmbreite, helle Fläche (Seitenfarbe) mit
+// dünnem Rahmen und ohne Rundung. Überschriften dünn mit roter Linie, Felder und Kästchen eckig mit feinem Rand,
+// Kontrollkästchen nebeneinander, Absenden-Button grau (Hover: rot).
+
+.modal--form {
+  padding: 2.5vh 3.5vw;
+
+  @include respond-below('md') { padding: $spacing-2; }
+
+  .modal__dialog {
+    position: relative;
+    max-width: $container-width-wide;
+    max-height: 100%;
+    background: var(--color-background);
+    border: 1px solid var(--color-text-muted);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .modal__body { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+
+  .modal__close {
+    position: absolute;
+    top: $spacing-1;
+    right: $spacing-3;
+    z-index: 1;
+    color: var(--color-text-muted);
+
+    &:hover { color: var(--color-primary-text); }
+  }
+
+  .modal__body .wpcf7 { margin: 0; }
+
+  .modal__body .wpcf7 .wpcf7-form {
+    padding: 0;
+    color: var(--color-text-muted);
+
+    // Titel: fett, grau
+    .contact-form-section__title {
+      margin: 0 0 $spacing-3;
+      font-size: var(--text-3xl);
+      font-weight: $font-weight-bold;
+      line-height: $line-height-tight;
+      color: var(--color-text-muted);
+    }
+
+    // Zwischenüberschriften (Fehlerart, Beschreibung, Persönliche Daten): dünn, grau, rote Linie nur unter dem Text
+    .contact-form-section__form-heading,
+    .contact-form-section__form h3,
+    .contact-form-section__form h4 {
+      display: inline-block;
+      margin: $spacing-5 0 $spacing-2;
+      padding-bottom: 0.05rem;
+      border-bottom: 2px solid var(--color-primary);
+      font-size: var(--text-2xl);
+      font-weight: $font-weight-light;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+
+      sup { color: var(--color-primary-text); }
+    }
+
+    // Beschriftungen: normal, grau
+    label {
+      font-size: var(--text-base);
+      font-weight: $font-weight-normal;
+      color: var(--color-text-muted);
+    }
+
+    // Eingabefelder: eckig, feiner Rand, Fläche in der Farbe des Fensters
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    textarea,
+    select {
+      height: 44px;
+      padding: $spacing-1 $spacing-2;
+      border: 1px solid var(--color-text-muted);
+      border-radius: 0;
+      background-color: var(--color-background);
+      color: var(--color-text);
+      font-size: var(--text-base);
+    }
+
+    textarea {
+      height: auto;
+      min-height: 14rem;
+    }
+
+    // Kontrollkästchen: 24px, eckig, feiner Rand, rotes Häkchen
+    input[type="checkbox"] {
+      position: relative;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      border: 1px solid var(--color-text-muted);
+      border-radius: 0;
+      background: transparent;
+      appearance: none;
+
+      &:checked::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 7px;
+        width: 6px;
+        height: 12px;
+        border: solid var(--color-primary-text);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
+
+    // Auswahl (Fehlerart): Kästchen nebeneinander in einer Reihe
+    .wpcf7-checkbox,
+    .wpcf7-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $spacing-2 $spacing-5;
+      margin: $spacing-1 0 0 $spacing-2;
+    }
+
+    .wpcf7-list-item {
+      margin: 0;
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: $spacing-2;
+        margin: 0;
+        font-size: var(--text-base);
+        cursor: pointer;
+      }
+    }
+
+    // Einwilligung: schlichte Zeile ohne Kasten
+    .wpcf7-acceptance .wpcf7-list-item {
+      padding: 0;
+      border: 0;
+      background: none;
+
+      label {
+        font-size: var(--text-base);
+        color: var(--color-text-muted);
+
+        a { font-weight: $font-weight-bold; color: inherit; }
+      }
+    }
+
+    // Absenden: grau, Hover rot (Schrift bleibt hell)
+    input[type="submit"],
+    button[type="submit"] {
+      background: var(--color-text-muted);
+      color: var(--color-on-primary);
+      font-size: var(--text-lg);
+      font-weight: $font-weight-medium;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+      }
+    }
+  }
+}

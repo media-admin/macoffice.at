@@ -64,8 +64,6 @@ $field = static function ( string $name, $default = '' ) use ( $macoffice_fp_id 
         'title' => $field( 'fp_about_title', 'Über uns' ),
         'text'  => $field( 'fp_about_text' ),
     ) );
-
-    get_template_part( 'template-parts/home/error-report' );
     ?>
 
 </main>

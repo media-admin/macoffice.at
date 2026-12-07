@@ -129,32 +129,46 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
     $th_social  = get_field( 'top_header_social',  'option' );
     $th_style   = get_field( 'top_header_style',   'option' );
 
+    // Adresse und Öffnungszeiten führen auf „Über uns“ (Slug ueber-uns; per Filter änderbar)
+    $th_about_page = get_page_by_path( 'ueber-uns' );
+    $th_about_url  = apply_filters( 'macoffice_about_url', $th_about_page ? get_permalink( $th_about_page ) : home_url( '/ueber-uns/' ) );
+
     $bg_class     = 'top-header--' . esc_attr( $th_style['background'] ?? 'primary' );
     $mobile_class = 'top-header--mobile-' . esc_attr( $th_style['mobile'] ?? 'toggle' );
 
     // ── Kontakt-Render-Map ────────────────────────────────────────────────────
     $th_renderers = [
 
-        'address' => function () use ( $th_address ) {
+        'address' => function () use ( $th_address, $th_about_url ) {
             if ( empty( $th_address['enable'] ) || ( empty( $th_address['street'] ) && empty( $th_address['city'] ) ) ) return;
             ?>
             <span class="top-header__item top-header__address">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <?php if ( ! empty( $th_address['maps_link'] ) ) : ?>
-                    <a href="<?php echo esc_url( $th_address['maps_link'] ); ?>" target="_blank" rel="noopener">
-                <?php endif; ?>
-                <?php echo esc_html( trim( ( $th_address['street'] ?? '' ) . ', ' . ( $th_address['city'] ?? '' ), ', ' ) ); ?>
-                <?php if ( ! empty( $th_address['maps_link'] ) ) : ?></a><?php endif; ?>
+                <a href="<?php echo esc_url( $th_about_url ); ?>">
+                    <?php echo esc_html( trim( ( $th_address['street'] ?? '' ) . ', ' . ( $th_address['city'] ?? '' ), ', ' ) ); ?>
+                </a>
             </span>
             <?php
         },
 
-        'hours' => function () use ( $th_hours ) {
+        'hours' => function () use ( $th_hours, $th_about_url ) {
             if ( empty( $th_hours['enable'] ) || empty( $th_hours['text'] ) ) return;
+
+            // Status-Punkt (grün / orange / rot): Startzustand serverseitig, danach laufend per JS (opening-hours.js)
+            $slots  = macoffice_parse_opening_hours( (string) $th_hours['text'] );
+            $closed = $slots ? macoffice_closed_dates() : array();
+            $labels = macoffice_opening_labels();
+            $status = $slots ? macoffice_opening_status( $slots, $closed ) : '';
+            $data   = $slots ? wp_json_encode( array( 'slots' => $slots, 'closed' => $closed, 'labels' => $labels, 'tz' => MACOFFICE_HOURS_TZ, 'soon' => (int) apply_filters( 'macoffice_opening_soon_minutes', 15 ) ) ) : '';
             ?>
-            <span class="top-header__item top-header__hours">
+            <span class="top-header__item top-header__hours"<?php echo $slots ? ' data-opening-hours="' . esc_attr( $data ) . '"' : ''; ?>>
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <?php echo esc_html( $th_hours['text'] ); ?>
+                <a href="<?php echo esc_url( $th_about_url ); ?>">
+                    <?php if ( $slots ) : ?>
+                        <span class="opening-status opening-status--<?php echo esc_attr( $status ); ?>" role="img" aria-label="<?php echo esc_attr( $labels[ $status ] ); ?>" title="<?php echo esc_attr( $labels[ $status ] ); ?>" data-opening-status></span>
+                    <?php endif; ?>
+                    <?php echo esc_html( $th_hours['text'] ); ?>
+                </a>
             </span>
             <?php
         },

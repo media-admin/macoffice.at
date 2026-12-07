@@ -99,9 +99,29 @@
         svg { flex-shrink: 0; }
 
         a {
+            display:         inline-flex;
+            align-items:     center;
+            gap:             0.35rem;
             text-decoration: none;
             transition:      $transition-fast;
         }
+    }
+
+    // ── Öffnungsstatus: Punkt vor den Öffnungszeiten ──────────────
+    // Grün = geöffnet, Orange = 15 Min. vor Öffnung/Schluss, Rot = geschlossen.
+    // Heller Ring, damit der Punkt auf jedem Top-Leisten-Hintergrund sichtbar bleibt.
+    .opening-status {
+        flex-shrink:   0;
+        width:         0.6rem;
+        height:        0.6rem;
+        border-radius: $radius-full;
+        background:    var(--color-error);
+        box-shadow:    0 0 0 2px color-mix(in srgb, var(--color-white) 35%, transparent);
+
+        &--open         { background: var(--color-success); }
+        &--closing-soon,
+        &--opening-soon { background: var(--color-warning); }
+        &--closed       { background: var(--color-error); }
     }
 
     // ── Social ────────────────────────────────────────────────────

@@ -30,6 +30,7 @@ import BackToTop     from './components/back-to-top';
 import ScrollProgress from './components/scroll-progress';
 import Notifications from './components/notifications';
 import initTopHeader from './components/top-header';
+import initOpeningHours from './components/opening-hours';
 
 // ─── Helfer ──────────────────────────────────────────────────────────────────
 // Fehler immer sichtbar – nie still schlucken
@@ -54,6 +55,7 @@ const initApp = async () => {
   });
   safeInit('Notifications', () => new Notifications());
   safeInit('TopHeader',     () => initTopHeader());
+  safeInit('OpeningHours',  () => initOpeningHours());
 
   // Nur initialisieren wenn PHP-Element im DOM (ACF-gesteuert)
   if (has('.back-to-top'))     safeInit('BackToTop',      () => new BackToTop());

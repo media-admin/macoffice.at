@@ -42,7 +42,7 @@ add_filter('loop_shop_per_page', function($cols) {
  * Customize products per row
  */
 add_filter('loop_shop_columns', function($cols) {
-    return 3; // 3 columns
+    return 5; // 5 columns (das Raster in woocommerce/_woocommerce.scss reduziert je nach Breite auf 4, 3 und 2)
 });
 
 /**

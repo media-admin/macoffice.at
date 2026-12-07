@@ -175,7 +175,7 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
 
   &__media {
     display: block;
-    margin-top: auto;
+    margin-top: 0;
     padding-top: $spacing-1;
   }
 

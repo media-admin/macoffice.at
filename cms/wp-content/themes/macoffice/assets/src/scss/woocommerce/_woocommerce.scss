@@ -272,7 +272,7 @@
         font-weight: $font-weight-bold;
         line-height: $line-height-tight;
         color:       var(--color-text);
-        margin:      0 0 $spacing-3;
+        margin:      0 0 $spacing-2;
     }
 
     .woocommerce-product-rating {
@@ -298,8 +298,8 @@
     .woocommerce-product-details__short-description {
         font-size:     var(--text-base);
         color:         var(--color-text-muted);
-        line-height:   1.7;
-        margin-bottom: $spacing-5;
+        line-height:   1.5;
+        margin-bottom: $spacing-3;
 
         p { margin: 0; }
     }
@@ -309,7 +309,7 @@
         align-items:   center;
         gap:           $spacing-3;
         flex-wrap:     wrap;
-        margin-bottom: $spacing-6;
+        margin-bottom: $spacing-4;
 
         .quantity {
             display:       flex;
@@ -393,13 +393,13 @@
         }
 
         .panel {
-            padding:     $spacing-6 0;
+            padding:     $spacing-4 0;
             font-size:   var(--text-base);
             color:       var(--color-text-muted);
-            line-height: 1.7;
+            line-height: 1.5;
 
-            h2 { font-size: var(--text-xl); color: var(--color-text); margin-bottom: $spacing-4; }
-            p  { margin-bottom: $spacing-3; }
+            h2 { font-size: var(--text-xl); color: var(--color-text); margin-bottom: $spacing-3; }
+            p  { margin-bottom: $spacing-2; }
             table { width: 100%; }
         }
     }
@@ -1303,7 +1303,7 @@
 }
 
 .woocommerce-products-header {
-  padding-top: $spacing-6;
+  padding-top: $spacing-3;   // halbiert (vorher $spacing-6 = 48px)
 }
 
 // "Stand vom …" unter der Produktliste

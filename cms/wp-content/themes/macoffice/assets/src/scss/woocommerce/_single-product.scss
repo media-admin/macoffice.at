@@ -46,24 +46,26 @@ $ml-star-size:  16px;
         display:        flex;
         flex-direction: row;
         flex-wrap:      wrap;
-        gap:            $spacing-8;
+        gap:            $spacing-5 $spacing-8;   // Zeilenabstand kompakt, Spaltenabstand wie bisher
         align-items:    flex-start;
 
         > * { flex: 0 0 100%; min-width: 0; }
 
-        > .woocommerce-product-gallery,
-        > .entry-summary { flex: 1 1 calc((100% - #{$spacing-8}) / 2) !important; }
+        // Galerie schmaler (ca. 40 %, höchstens 30rem), die Produktdetails bekommen den Rest
+        > .woocommerce-product-gallery { flex: 0 0 40% !important; max-width: 30rem; }
+        > .entry-summary               { flex: 1 1 0 !important; }
 
         @include respond-below('md') {
             > .woocommerce-product-gallery,
             > .entry-summary { flex-basis: 100% !important; }
+            > .woocommerce-product-gallery { max-width: 26rem; }
         }
     }
 
     .woocommerce-tabs { margin-top: 0; }
 
     // Abstand unter den Brotkrumen
-    .single-product-container { padding-top: $spacing-6; }
+    .single-product-container { padding-top: $spacing-3; }   // halbiert (vorher $spacing-6 = 48px)
 
     div.product { position: relative; }
 
@@ -87,7 +89,7 @@ $ml-star-size:  16px;
 
     // Art.-Nr. unter dem Titel
     .product-sku {
-        margin:    0 0 $spacing-3;
+        margin:    0 0 $spacing-2;
         font-size: var(--text-sm);
         color:     var(--color-text-muted);
     }
@@ -96,21 +98,21 @@ $ml-star-size:  16px;
     .entry-summary .price { margin-bottom: $spacing-1; }
 
     .price-tax-note {
-        margin:    0 0 $spacing-3;
+        margin:    0 0 $spacing-2;
         font-size: var(--text-sm);
         color:     var(--color-text-muted);
     }
 
-    .entry-summary .stock { margin: 0 0 $spacing-4; }
+    .entry-summary .stock { margin: 0 0 $spacing-3; }
 
     // "Produktbeschreibung" unter dem Button, getrennt durch eine Linie
     .product-description {
-        margin-top:  $spacing-8;
-        padding-top: $spacing-6;
+        margin-top:  $spacing-5;
+        padding-top: $spacing-4;
         border-top:  1px solid var(--color-border);
 
         &__title {
-            margin:      0 0 $spacing-3;
+            margin:      0 0 $spacing-2;
             font-size:   var(--text-2xl);
             font-weight: $font-weight-bold;
             line-height: $line-height-tight;
@@ -120,13 +122,13 @@ $ml-star-size:  16px;
         &__text {
             font-size:   var(--text-base);
             color:       var(--color-text-muted);
-            line-height: 1.7;
+            line-height: 1.5;
 
-            p { margin: 0 0 $spacing-3; }
+            p { margin: 0 0 $spacing-2; }
         }
 
         &__date {
-            margin:    $spacing-4 0 0;
+            margin:    $spacing-3 0 0;
             font-size: var(--text-xs);
             color:     var(--color-text-muted);
         }
@@ -181,8 +183,8 @@ $ml-star-size:  16px;
     &.mlw-single-layout .product_meta {
         border-top:      0;
         border-bottom:   1px solid var(--color-border);
-        padding:         0 0 $spacing-3;
-        margin-bottom:   $spacing-3;
+        padding:         0 0 $spacing-2;
+        margin-bottom:   $spacing-2;
         flex-flow:       row wrap;
         gap:             $spacing-1 $spacing-5;
 
@@ -193,15 +195,40 @@ $ml-star-size:  16px;
     }
 
     // Lagerstatus im Summary: etwas Luft nach unten (Konfigurator-Karte, Mengenfeld folgen)
-    &.mlw-single-layout .entry-summary .stock { margin: 0 0 $spacing-4; }
+    &.mlw-single-layout .entry-summary .stock { margin: 0 0 $spacing-3; }
 
     .mlw-product-description {
-        margin:      $spacing-4 0;
+        margin:      $spacing-3 0;
         font-size:   var(--text-base);
         color:       var(--color-text-muted);
-        line-height: 1.7;
+        line-height: 1.5;
 
-        p { margin: 0 0 $spacing-3; }
+        p { margin: 0 0 $spacing-2; }
+    }
+
+    // Lieferstatus mit farbigem Punkt wie auf den Produktkarten (Farbe nach Status)
+    .entry-summary .stock {
+        display:     flex;
+        align-items: center;
+        gap:         calc(#{$spacing-1} * 0.625);   // Punkt dicht am Text (5px)
+        font-size:   var(--text-base);
+        font-weight: $font-weight-normal;
+        color:       var(--color-text-muted);
+
+        &::before {
+            content:       '';
+            flex-shrink:   0;
+            width:         8px;
+            height:        8px;
+            border-radius: $radius-full;
+            background:    var(--color-border);
+        }
+
+        &.in-stock::before                { background: var(--color-success); }
+        &.availability-kurzfristig::before { background: var(--color-info); }
+        &.availability-bald::before        { background: var(--color-warning); }
+        &.available-on-backorder::before   { background: var(--color-warning); }
+        &.out-of-stock::before             { background: var(--color-error); }
     }
 
     // Anfrage/Wunschliste: Mengenfeld + Button in einer Zeile
@@ -210,7 +237,7 @@ $ml-star-size:  16px;
         align-items:   center;
         gap:           $spacing-3;
         flex-wrap:     wrap;
-        margin-bottom: $spacing-4;
+        margin-bottom: $spacing-3;
 
         .mlw-wishlist-qty {
             display:       flex;
@@ -691,9 +718,10 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
 
 // Abstand unter den Produktlisten (Shop, Kategorie, Produktsuche): Seitenzahlen und Footer sitzen sonst direkt
 // aufeinander, seit der Standard-Sidebar (theme-compat/sidebar.php) nicht mehr darunter steht
+// Halbiert (vorher je $spacing-8 = 64px)
 body.archive .woocommerce-wrapper {
-    padding-bottom: $spacing-8;
-    margin-bottom:  $spacing-8;
+    padding-bottom: $spacing-4;
+    margin-bottom:  $spacing-4;
 }
 
 
@@ -714,9 +742,9 @@ body.archive .woocommerce-wrapper {
 
     @include respond-to('md') {
         display:               grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);   // Galerie/Tabs links schmaler, Produktdetails breiter
         grid-template-rows:    auto 1fr;
-        column-gap:            var(--space-md);
+        column-gap:            var(--space-lg);
         align-items:           start;
 
         // Alles übrige (Ähnliche Produkte, Rezensionen) über die volle Breite
@@ -729,7 +757,7 @@ body.archive .woocommerce-wrapper {
             max-width:   none;
         }
 
-        > .woocommerce-product-gallery { grid-row: 1; }
+        > .woocommerce-product-gallery { grid-row: 1; max-width: 30rem; }   // Bild nicht größer als 30rem
         > .woocommerce-tabs            { grid-row: 2; }
 
         > .summary {

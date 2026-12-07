@@ -18,7 +18,9 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
 }
 
 .home-section {
-  @include section-padding;
+  // Innenabstand oben und unten halbiert (vorher @include section-padding = var(--space-section), 48–96px)
+  padding-top: calc(var(--space-section) / 2);
+  padding-bottom: calc(var(--space-section) / 2);
   min-width: 0;
 
   // Abwechselnde Hintergründe: Neuheiten hell, Lieblingsprodukte abgesetzt usw.

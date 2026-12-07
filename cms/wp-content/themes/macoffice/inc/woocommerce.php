@@ -227,3 +227,11 @@ add_action( 'wp', function () {
     }
 } );
 
+
+// Produktgalerie: kein automatisches Vergrößern beim Darüberfahren (Hover-Zoom).
+// Vergrößert wird nur über die Lupe oben rechts (Lightbox, Theme-Support wc-product-gallery-lightbox bleibt).
+// Der Theme-Support wird auch vom Plugin media-lab-woocommerce gesetzt (after_setup_theme, Priorität 10), daher später entfernen.
+add_action( 'after_setup_theme', function () {
+    remove_theme_support( 'wc-product-gallery-zoom' );
+}, 99 );
+add_filter( 'woocommerce_single_product_zoom_enabled', '__return_false' );

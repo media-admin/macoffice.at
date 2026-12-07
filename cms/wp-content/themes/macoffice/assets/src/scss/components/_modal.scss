@@ -156,9 +156,10 @@
 // Wie auf der bisherigen Seite: Fenster fast über die ganze Bildschirmbreite, helle Fläche (Seitenfarbe) mit
 // dünnem Rahmen und ohne Rundung. Überschriften dünn mit roter Linie, Felder und Kästchen eckig mit feinem Rand,
 // Kontrollkästchen nebeneinander, Absenden-Button grau (Hover: rot).
+// Kompakt in der Höhe, damit auf üblichen Bildschirmen möglichst nicht gescrollt werden muss.
 
 .modal--form {
-  padding: 2.5vh 3.5vw;
+  padding: 2vh 3.5vw;
 
   @include respond-below('md') { padding: $spacing-2; }
 
@@ -172,7 +173,7 @@
     box-shadow: none;
   }
 
-  .modal__body { padding: var(--space-md) var(--space-lg) var(--space-lg); }
+  .modal__body { padding: $spacing-2 var(--space-lg) var(--space-md); }
 
   .modal__close {
     position: absolute;
@@ -186,13 +187,24 @@
 
   .modal__body .wpcf7 { margin: 0; }
 
+  // Abstände im Formular straffen (Absätze, Raster, Rahmen um das Formular)
+  .contact-form-section { margin: 0; padding: 0; }
+
+  .contact-form-section__form {
+    gap: $spacing-1 $spacing-3;
+
+    p { margin: 0 0 $spacing-1; }
+  }
+
+  .wpcf7-response-output { margin-top: $spacing-2; padding: $spacing-2 $spacing-3; }
+
   .modal__body .wpcf7 .wpcf7-form {
     padding: 0;
     color: var(--color-text-muted);
 
     // Titel: fett, grau
     .contact-form-section__title {
-      margin: 0 0 $spacing-3;
+      margin: 0 0 $spacing-1;
       font-size: var(--text-3xl);
       font-weight: $font-weight-bold;
       line-height: $line-height-tight;
@@ -204,12 +216,12 @@
     .contact-form-section__form h3,
     .contact-form-section__form h4 {
       display: inline-block;
-      margin: $spacing-5 0 $spacing-2;
+      margin: $spacing-3 0 $spacing-1;
       padding-bottom: 0.05rem;
       border-bottom: 2px solid var(--color-primary);
-      font-size: var(--text-2xl);
+      font-size: var(--text-xl);
       font-weight: $font-weight-light;
-      line-height: 1.6;
+      line-height: 1.4;
       color: var(--color-text-muted);
 
       sup { color: var(--color-primary-text); }
@@ -217,6 +229,7 @@
 
     // Beschriftungen: normal, grau
     label {
+      margin-bottom: calc(#{$spacing-1} * 0.5);
       font-size: var(--text-base);
       font-weight: $font-weight-normal;
       color: var(--color-text-muted);
@@ -229,7 +242,7 @@
     input[type="url"],
     textarea,
     select {
-      height: 44px;
+      height: 40px;
       padding: $spacing-1 $spacing-2;
       border: 1px solid var(--color-text-muted);
       border-radius: 0;
@@ -240,7 +253,7 @@
 
     textarea {
       height: auto;
-      min-height: 14rem;
+      min-height: 8rem;
     }
 
     // Kontrollkästchen: 24px, eckig, feiner Rand, rotes Häkchen
@@ -273,8 +286,8 @@
     .wpcf7-radio {
       display: flex;
       flex-wrap: wrap;
-      gap: $spacing-2 $spacing-5;
-      margin: $spacing-1 0 0 $spacing-2;
+      gap: $spacing-1 $spacing-4;
+      margin: 0 0 0 $spacing-2;
     }
 
     .wpcf7-list-item {

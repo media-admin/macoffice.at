@@ -217,6 +217,16 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     height: auto;
   }
 
+  // Im Slider kein großer Schatten: Swiper schneidet ihn an den Rändern ab (overflow: hidden),
+  // das ergab dunkle Streifen an den Kartenkanten. Nur der feine Rahmen bleibt.
+  .home-card {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-black) 6%, transparent);
+
+    &:hover {
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-black) 8%, transparent);
+    }
+  }
+
   .swiper-pagination {
     position: static;
     margin-top: $spacing-4;

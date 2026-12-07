@@ -19,7 +19,7 @@ $single-layout-max-width: none !default;
 .single-post-layout {
     max-width: $single-layout-max-width;
     margin:    0;
-    padding:   var(--space-2xl) 0;
+    padding:   var(--space-xl) 0;
 }
 
 // ── Post-Header ───────────────────────────────────────────────────────────────
@@ -91,32 +91,29 @@ $single-layout-max-width: none !default;
 .single-post__updated,
 .single-post__read-time { color: var(--color-text-muted); }
 
-// ── Intro + Beitragsbild ──────────────────────────────────────────────────────
+// ── Layout: Beitragsbild + Intro + Inhalt ────────────────────────────────────
 // Beitragsbilder liegen meist im gleichen Format vor (Produktbilder) und taugen nicht als breites
-// Hero-Bild. Auf dem Desktop steht das Bild deshalb neben Titel und Meta, auf kleinen Bildschirmen
-// darunter. Es wird nie zugeschnitten (object-fit: contain) und sitzt auf einer ruhigen Fläche.
+// Hero-Bild. Auf dem Desktop steht das Bild deshalb links neben Intro UND Inhalt, auf kleinen
+// Bildschirmen darüber. Es wird nie zugeschnitten (object-fit: contain) und sitzt auf einer ruhigen Fläche.
 
-.single-post__intro {
-    margin-bottom: var(--space-2xl);
+.single-post__layout--has-image {
+    display:     grid;
+    gap:         var(--space-lg);
+    align-items: start;
 
-    // Der Header liefert den Abstand nur ohne Bild selbst
-    .single-post__header { margin-bottom: 0; }
-
-    &--has-image {
-        display:     grid;
-        gap:         var(--space-xl);
-        align-items: center;
-
-        @include respond-to('lg') {
-            grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-            gap:                   var(--space-2xl);
-        }
+    @include respond-to('lg') {
+        grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+        gap:                   var(--space-xl);
     }
-
 }
 
-.single-post__intro:not(.single-post__intro--has-image) .single-post__header {
-    margin-bottom: var(--space-xl);
+.single-post__main { min-width: 0; }
+
+.single-post__intro {
+    margin-bottom: var(--space-md);
+
+    // Der Header liefert den Abstand selbst
+    .single-post__header { margin-bottom: 0; }
 }
 
 .single-post__featured-image {
@@ -153,24 +150,37 @@ $single-layout-max-width: none !default;
 
 .single-post__content.entry-content {
     font-size:     var(--text-lg);
-    line-height:   1.75;
+    line-height:   1.5;   // kompakter (vorher 1.75), die Seiten sollen nicht so hoch werden
     color:         var(--color-text);
-    margin-bottom: var(--space-2xl);
+    margin-bottom: var(--space-xl);
 
-    h2 { font-size: var(--text-2xl); margin: var(--space-2xl) 0 var(--space-sm); }
-    h3 { font-size: var(--text-xl);  margin: var(--space-xl) 0 var(--space-sm); }
-    h4 { font-size: var(--text-lg);  margin: var(--space-lg) 0 $spacing-2; }
+    h2 { font-size: var(--text-2xl); margin: var(--space-lg) 0 $spacing-1; }
+    h3 { font-size: var(--text-xl);  margin: var(--space-md) 0 $spacing-1; }
+    h4 { font-size: var(--text-lg);  margin: var(--space-md) 0 $spacing-1; }
 
-    p   { margin: 0 0 var(--space-md); }
+    p   { margin: 0 0 $spacing-2; }
     ul,
-    ol  { margin: 0 0 var(--space-md) $spacing-6; }
-    li  { margin-bottom: $spacing-1; }
+    ol  { margin: 0 0 $spacing-2 $spacing-5; }
+    li  { margin-bottom: calc(#{$spacing-1} * 0.5); }
 
-    a {
+    a:not(.wp-block-button__link):not(.wp-element-button):not(.btn):not(.button) {
         color:                var(--color-primary-text);
         text-decoration:      underline;
         text-underline-offset: 3px;
         &:hover { text-decoration: none; }
+    }
+
+    // Buttons im Beitrag: Standard-Button-Design des Themes (rote Pille, Hover dunkler, Schrift bleibt hell)
+    .wp-block-buttons { margin: $spacing-3 0; }
+
+    .wp-block-button__link,
+    .wp-element-button,
+    a.btn,
+    a.button {
+        @include btn-base;
+        @include btn-primary;
+        font-size: var(--text-sm);
+        padding:   $spacing-1 $spacing-3;
     }
 
     blockquote {
@@ -310,47 +320,77 @@ $single-layout-max-width: none !default;
 }
 
 // ── Post-Navigation ───────────────────────────────────────────────────────────
+// Wie auf der bisherigen Seite: feine Linie oben und unten, links "Zum vorherigen Beitrag" mit Pfeil vor dem Titel,
+// rechts "Zum nächsten Beitrag" mit Pfeil dahinter. Titel grau und fett, rot unterstrichen.
 
 .post-nav {
-    display:               grid;
-    grid-template-columns: 1fr 1fr;
-    gap:                   var(--space-md);
-    margin-top:            var(--space-2xl);
-    padding-top:           var(--space-xl);
-    border-top:            1px solid var(--color-border);
-
-    @include respond-below('sm') { grid-template-columns: 1fr; }
+    display:         flex;
+    flex-wrap:       wrap;
+    justify-content: space-between;
+    gap:             var(--space-md);
+    margin-top:      var(--space-xl);
+    padding-block:   var(--space-md);
+    border-top:      1px solid var(--color-border);
+    border-bottom:   1px solid var(--color-border);
 }
 
 .post-nav__item {
-    display:        flex;
-    flex-direction: column;
-    gap:            $spacing-1;
-    padding:        var(--space-md);
-    background:     var(--color-card-bg);
-    border:         1px solid var(--color-border);
-    border-radius:  $radius-md;
+    display:         flex;
+    flex-direction:  column;
+    gap:             $spacing-1;
+    max-width:       100%;
     text-decoration: none;
-    transition:     border-color $transition-base, box-shadow $transition-base;
 
-    &:hover { border-color: var(--color-primary); box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 12%, transparent); }
-    &--next { text-align: right; }
+    &--next {
+        margin-left: auto;
+        text-align:  right;
+
+        .post-nav__title { justify-content: flex-end; }
+    }
+
+    &:hover .post-nav__title-text { text-decoration-color: var(--color-text); }
 }
 
 .post-nav__direction {
-    font-size:   var(--text-sm);
-    color:       var(--color-text-muted);
-    font-weight: $font-weight-semibold;
+    font-size: var(--text-base);
+    color:     var(--color-text);
 }
 
 .post-nav__title {
-    font-size:   var(--text-base);
-    font-weight: $font-weight-semibold;
-    color:       var(--color-text);
+    display:     flex;
+    align-items: center;
+    gap:         $spacing-1;
+    font-size:   var(--text-lg);
+    font-weight: $font-weight-bold;
     line-height: $line-height-tight;
+    color:       var(--color-text-muted);
+}
 
-    display:            -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow:           hidden;
+// Pfeil in der Hauptfarbe: zwei Linien, links ‹ vor dem Titel, rechts › dahinter
+.post-nav__item--prev .post-nav__title::before,
+.post-nav__item--next .post-nav__title::after {
+    content:     "";
+    flex-shrink: 0;
+    width:       0.5em;
+    height:      0.5em;
+    transform:   rotate(45deg);
+}
+
+.post-nav__item--prev .post-nav__title::before {
+    margin-left:   0.25em;
+    border-left:   3px solid var(--color-primary-text);
+    border-bottom: 3px solid var(--color-primary-text);
+}
+
+.post-nav__item--next .post-nav__title::after {
+    margin-right: 0.25em;
+    border-right: 3px solid var(--color-primary-text);
+    border-top:   3px solid var(--color-primary-text);
+}
+
+.post-nav__title-text {
+    text-decoration:           underline;
+    text-decoration-color:     var(--color-primary-text);
+    text-decoration-thickness: 2px;
+    text-underline-offset:     4px;
 }

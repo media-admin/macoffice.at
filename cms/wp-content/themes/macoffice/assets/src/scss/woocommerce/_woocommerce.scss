@@ -83,20 +83,34 @@
 .woocommerce ul.products,
 .woocommerce-page ul.products {
     display:               grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap:                   $spacing-6 !important;
+    // Spalten je Breite: 4 ab lg (992px), 5 ab xl (1200px); darunter 2, mobil 1
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap:                   $spacing-3 !important;
     list-style:            none !important;
     padding:               0 !important;
     margin:                $spacing-6 0 !important;
 
+    @include respond-to('xl') { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+
     // Tablet: 2 Spalten
     @include respond-below('lg') {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
 
     // Mobile: 1 Spalte
     @include respond-below('sm') {
         grid-template-columns: 1fr !important;
+    }
+}
+
+// Weitere Artikel auf der Produktseite (drei Stück): bleiben ab lg dreispaltig, statt in fünf Spalten halb leer zu stehen
+@include respond-to('lg') {
+    .woocommerce .related ul.products,
+    .woocommerce-page .related ul.products,
+    .woocommerce .upsells ul.products,
+    .woocommerce-page .upsells ul.products {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap:                   $spacing-6 !important;
     }
 }
 

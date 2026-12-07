@@ -24,8 +24,31 @@ get_template_part( 'template-parts/components/breadcrumbs' );
         $has_thumb    = ! $has_hero && has_post_thumbnail();
         ?>
 
-        <?php /* ── Intro: Titel/Meta, bei vorhandenem Beitragsbild daneben das Bild ─────── */ ?>
-        <div class="single-post__intro<?php echo $has_thumb ? ' single-post__intro--has-image' : ''; ?>">
+        <?php /* ── Layout: bei vorhandenem Beitragsbild steht das Bild links neben Intro UND Inhalt ─────── */ ?>
+        <div class="single-post__layout<?php echo $has_thumb ? ' single-post__layout--has-image' : ''; ?>">
+
+        <?php /* ── Beitragsbild (nur ohne Hero): im Originalformat, nie zugeschnitten ─────── */ ?>
+        <?php if ( $has_thumb ) : ?>
+        <figure class="single-post__featured-image">
+            <?php the_post_thumbnail( 'large', [
+                'class'          => 'single-post__featured-img',
+                'loading'        => 'eager',
+                'fetchpriority'  => 'high',
+                'sizes'          => '(min-width: 992px) 480px, 100vw',
+            ] ); ?>
+            <?php
+            $caption = get_the_post_thumbnail_caption();
+            if ( $caption ) :
+            ?>
+            <figcaption class="single-post__featured-caption"><?php echo esc_html( $caption ); ?></figcaption>
+            <?php endif; ?>
+        </figure>
+        <?php endif; ?>
+
+        <div class="single-post__main">
+
+        <?php /* ── Intro: Kategorien, Titel, Meta ─────── */ ?>
+        <div class="single-post__intro">
 
         <?php /* ── Header ────────────────────────────────────────────────── */ ?>
         <header class="single-post__header">
@@ -86,24 +109,6 @@ get_template_part( 'template-parts/components/breadcrumbs' );
 
         </header>
 
-        <?php /* ── Beitragsbild (nur ohne Hero): im Originalformat, nie zugeschnitten ─────── */ ?>
-        <?php if ( $has_thumb ) : ?>
-        <figure class="single-post__featured-image">
-            <?php the_post_thumbnail( 'large', [
-                'class'          => 'single-post__featured-img',
-                'loading'        => 'eager',
-                'fetchpriority'  => 'high',
-                'sizes'          => '(min-width: 992px) 480px, 100vw',
-            ] ); ?>
-            <?php
-            $caption = get_the_post_thumbnail_caption();
-            if ( $caption ) :
-            ?>
-            <figcaption class="single-post__featured-caption"><?php echo esc_html( $caption ); ?></figcaption>
-            <?php endif; ?>
-        </figure>
-        <?php endif; ?>
-
         </div><!-- .single-post__intro -->
 
         <?php /* ── Inhalt ───────────────────────────────────────────────── */ ?>
@@ -120,6 +125,9 @@ get_template_part( 'template-parts/components/breadcrumbs' );
             ] );
             ?>
         </div>
+
+        </div><!-- .single-post__main -->
+        </div><!-- .single-post__layout -->
 
         <?php /* ── Tags ─────────────────────────────────────────────────── */ ?>
         <?php
@@ -168,14 +176,14 @@ get_template_part( 'template-parts/components/breadcrumbs' );
     <nav class="post-nav" aria-label="<?php esc_attr_e( 'Beitragsnavigation', 'macoffice' ); ?>">
         <?php if ( $prev ) : ?>
         <a class="post-nav__item post-nav__item--prev" href="<?php echo esc_url( get_permalink( $prev ) ); ?>">
-            <span class="post-nav__direction">← <?php esc_html_e( 'Vorheriger Beitrag', 'macoffice' ); ?></span>
-            <span class="post-nav__title"><?php echo esc_html( get_the_title( $prev ) ); ?></span>
+            <span class="post-nav__direction"><?php esc_html_e( 'Zum vorherigen Beitrag', 'macoffice' ); ?></span>
+            <span class="post-nav__title"><span class="post-nav__title-text"><?php echo esc_html( get_the_title( $prev ) ); ?></span></span>
         </a>
         <?php endif; ?>
         <?php if ( $next ) : ?>
         <a class="post-nav__item post-nav__item--next" href="<?php echo esc_url( get_permalink( $next ) ); ?>">
-            <span class="post-nav__direction"><?php esc_html_e( 'Nächster Beitrag', 'macoffice' ); ?> →</span>
-            <span class="post-nav__title"><?php echo esc_html( get_the_title( $next ) ); ?></span>
+            <span class="post-nav__direction"><?php esc_html_e( 'Zum nächsten Beitrag', 'macoffice' ); ?></span>
+            <span class="post-nav__title"><span class="post-nav__title-text"><?php echo esc_html( get_the_title( $next ) ); ?></span></span>
         </a>
         <?php endif; ?>
     </nav>

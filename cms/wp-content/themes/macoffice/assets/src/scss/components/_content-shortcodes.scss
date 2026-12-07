@@ -324,17 +324,26 @@
 // ── Leistungs-Übersicht ──────────────────────────────────────────────────────────
 .services-overview {
   margin: $spacing-5 0;
+  // Breite des Rollen-Logos: unter md klein, bis xl mittel, ab xl so hoch wie Vortitel und Titel daneben zusammen (ca. 60-70px)
+  --services-logo-width: #{$spacing-12};
+
+  @include respond-to('md') { --services-logo-width: calc(#{$spacing-12} * 1.5); }
+  @include respond-to('xl') { --services-logo-width: 13rem; }
 
   &__card {
     position: relative;
   }
+
+  // Texte laufen nicht unter das Logo
+  .home-service__pretitle,
+  .home-service__title { padding-right: calc(var(--services-logo-width) + #{$spacing-5}); }
 
   // Apple-Rollen-Logo oben rechts auf der Karte
   &__logo {
     position: absolute;
     top: $spacing-3;
     right: $spacing-3;
-    width: $spacing-12;
+    width: var(--services-logo-width);
 
     img {
       display: block;

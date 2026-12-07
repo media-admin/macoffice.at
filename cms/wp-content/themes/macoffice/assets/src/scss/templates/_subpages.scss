@@ -19,9 +19,11 @@
 // ── Überschriften im Inhalt ───────────────────────────────────────────────────
 // Selektor mit body:not(.home): schlägt die Kit-Regeln in templates/single (.single-post__content.entry-content h2/h3)
 // und lässt die Startseite mit ihren eigenen Überschriften unberührt.
+// Überschriften der Karten-Komponenten (Klasse home-*, z. B. .home-service__title in der Leistungen-Übersicht) sind ausgenommen:
+// sie behalten ihr Kartendesign wie auf der Startseite statt der H2/H3-Formate.
 body:not(.home) .entry-content {
     // H2: wie die Abschnittsüberschriften der Startseite (fett, dahinter eine dünne Linie bis zum rechten Rand)
-    h2 {
+    h2:not([class*="home-"]) {
         display:     flex;
         align-items: center;
         gap:         $spacing-2;
@@ -42,7 +44,7 @@ body:not(.home) .entry-content {
     }
 
     // H3: wie auf der bisherigen Seite (dünne Schrift, rote Linie direkt unter dem Text, nur so breit wie der Text)
-    h3 {
+    h3:not([class*="home-"]) {
         display:        inline-block;
         max-width:      100%;
         margin:         var(--space-lg) 0 var(--space-sm);
@@ -54,6 +56,33 @@ body:not(.home) .entry-content {
         color:          var(--color-text);
     }
 
-    > h2:first-child,
-    > h3:first-child { margin-top: 0; }
+    > h2:first-child:not([class*="home-"]),
+    > h3:first-child:not([class*="home-"]) { margin-top: 0; }
+}
+
+// ── Seitentitel (H1) ──────────────────────────────────────────────────────────
+// Wie auf der bisherigen Seite: große, dünne Schrift in Grau, dahinter eine dünne Linie bis zum rechten Rand.
+// Gilt für Seiten, Archive, Suche und die WooCommerce-Listen (Shop, Kategorien). Der Produkttitel bleibt unverändert.
+body:not(.home) {
+    .entry-header > h1,
+    .woocommerce-products-header__title,
+    .archive-header__title {
+        display:     flex;
+        align-items: center;
+        gap:         $spacing-2;
+        margin:      0 0 var(--space-sm);
+        font-size:   var(--text-h1);
+        font-weight: $font-weight-light;
+        line-height: 1.3;
+        color:       var(--color-text-muted);
+
+        &::after {
+            content:    "";
+            flex:       1 1 auto;
+            min-width:  $spacing-4;
+            height:     2px;
+            background: currentColor;
+            opacity:    0.8;
+        }
+    }
 }

@@ -135,8 +135,8 @@ $post-card-type-colors: (
 
     &__price {
         font-size:   var(--text-lg);
-        font-weight: $font-weight-bold;
-        color:       var(--color-success);
+        font-weight: $font-weight-normal;
+        color:       var(--color-price);
 
         del { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: $font-weight-medium; margin-right: $spacing-1; }
         ins { text-decoration: none; }

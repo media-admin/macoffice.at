@@ -124,9 +124,10 @@ html { scroll-padding-top: var(--header-height, 0px); }
   @include btn-base;
   background:   var(--color-primary);
   border-color: var(--color-primary);
-  color:        var(--color-white);
+  color:        var(--color-on-primary);
 
   &:hover {
+    color:        var(--color-on-primary);
     background:   var(--color-primary-dark);
     border-color: var(--color-primary-dark);
     transform:    translateY(-2px);

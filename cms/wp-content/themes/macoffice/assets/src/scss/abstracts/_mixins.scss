@@ -51,9 +51,13 @@
 @mixin btn-primary {
   background:   var(--color-primary);
   border-color: var(--color-primary);
-  color:        var(--color-white);
+  color:        var(--color-on-primary);
 
-  &:hover {
+  // Schrift bleibt auch beim Hover hell: die globale Regel a:hover (typography) färbt Links sonst dunkelrot,
+  // auf dem dunkelroten Hover-Hintergrund war der Text damit nicht lesbar
+  &:hover,
+  &:focus-visible {
+    color:        var(--color-on-primary);
     background:   var(--color-primary-dark);
     border-color: var(--color-primary-dark);
     transform:    translateY(-1px);
@@ -69,7 +73,7 @@
 
   &:hover {
     background: var(--color-primary);
-    color:      var(--color-white);
+    color:      var(--color-on-primary);
     transform:  translateY(-1px);
   }
   &:active { transform: translateY(0); }

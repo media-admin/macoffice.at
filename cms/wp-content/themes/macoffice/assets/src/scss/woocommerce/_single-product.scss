@@ -584,7 +584,7 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
     .mlw-loop-availability {
         display:         flex;
         align-items:     center;
-        gap:             $spacing-2;
+        gap:             calc(#{$spacing-1} * 0.625);   // Punkt dicht am Text (5px)
         font-size:       var(--text-sm);
         color:           var(--color-text-muted);
         text-decoration: none;
@@ -620,53 +620,40 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
     // Die Artikelnummer bricht nie um (sonst nach „ML-“)
     .mlw-loop-sku { white-space: nowrap; }
 
-    // Kartenlink als Raster: Bild, Marke, Titel volle Breite; Preis links, Verfügbarkeit rechts
+    // Kartenlink: alles untereinander, linksbündig (Preis, Artikelnummer, Verfügbarkeit, Kategorien), Bild/Marke/Titel volle Breite
     .woocommerce-loop-product__link {
         display:               grid !important;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
         align-content:         start;
         padding-bottom:        $spacing-3;
         text-decoration:       none !important;
 
-        > * { grid-column: 1 / -1; }
+        > * { grid-column: 1; }
 
         > .price {
-            grid-column: 1;
-            align-self:  center;
-            padding:     $spacing-3 $spacing-2 0 $spacing-4 !important;
+            order:      1;
+            padding:    $spacing-3 $spacing-4 0 !important;
         }
 
-        > .mlw-loop-availability {
-            grid-column:  2;
-            align-self:   center;
-            justify-self: end;
-            text-align:   right;
-            padding:      $spacing-3 $spacing-4 0 0;
-        }
-
-        // Zweite Zeile: Artikelnummer links unter dem Preis
+        // Zweite Zeile: Artikelnummer unter dem Preis
         > .mlw-loop-sku {
-            grid-column: 1;
-            align-self:  start;
-            padding:     $spacing-1 $spacing-2 0 $spacing-4;
+            order:      2;
+            padding:    $spacing-1 $spacing-4 0;
         }
 
-        // Dritte Zeile: alle Kategorien in einer eigenen Zeile unter der Artikelnummer, volle Breite, linksbündig
-        > .mlw-loop-category {
-            grid-column: 1 / -1;
-            align-self:  start;
-            text-align:  left;
-            padding:     $spacing-1 $spacing-4 0 $spacing-4;
-        }
-
-        // Preisspanne (variable Produkte, zwei Betraege) braucht die Zeilenbreite: die Verfuegbarkeit
-        // steht dann in einer eigenen Zeile darunter, statt mit dem Preis zu ueberlappen (z. B. bei dem
-        // laengeren Text "Lieferzeit auf Anfrage")
-        &:has(> .price > .woocommerce-Price-amount ~ .woocommerce-Price-amount) > .mlw-loop-availability {
-            grid-column:  1 / -1;
+        // Dritte Zeile: Verfügbarkeit (Punkt + Text) unter der Artikelnummer
+        > .mlw-loop-availability {
+            order:        3;
             justify-self: start;
             text-align:   left;
-            padding:      $spacing-2 $spacing-4 0 $spacing-4;
+            padding:      $spacing-1 $spacing-4 0;
+        }
+
+        // Vierte Zeile: alle Kategorien, volle Breite, linksbündig
+        > .mlw-loop-category {
+            order:      4;
+            text-align: left;
+            padding:    $spacing-1 $spacing-4 0;
         }
     }
 
@@ -690,9 +677,10 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
         display:         flex !important;
         align-items:     center !important;
         justify-content: center !important;
-        width:           auto !important;
+        width:           fit-content !important;   // nicht über die volle Kartenbreite (Plugin setzt width: 100%)
+        max-width:       calc(100% - #{$spacing-4 * 2}) !important;
         height:          auto !important;
-        margin:          auto $spacing-4 $spacing-4 !important;   // auto oben: Button sitzt bei gleich hohen Karten unten
+        margin:          auto auto $spacing-4 $spacing-4 !important;   // auto oben: Button sitzt bei gleich hohen Karten unten, links bündig mit dem Text
         padding:         $spacing-1 $spacing-3 !important;
         border-radius:   $radius-full !important;
         background:      transparent !important;

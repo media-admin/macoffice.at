@@ -258,8 +258,8 @@
   }
 
   &__price {
-    color:       var(--color-success);
-    font-weight: $font-weight-bold;
+    color:       var(--color-price);
+    font-weight: $font-weight-normal;
     font-size:   var(--text-base);
     margin-left: auto;
     white-space: nowrap;

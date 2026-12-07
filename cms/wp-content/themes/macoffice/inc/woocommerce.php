@@ -64,14 +64,14 @@ remove_action('woocommerce_before_main_content', 'woocommerce_breadcrumb', 20);
  * Brotkrumen-Zeile im Container. Auch von woocommerce/single-product.php genutzt (dort läuft woocommerce_before_main_content nicht).
  */
 function macoffice_wc_breadcrumb() {
-    echo '<div class="container">';
+    echo '<div class="breadcrumb-bar"><div class="container">';
     woocommerce_breadcrumb(array(
         'delimiter'   => '<span class="woocommerce-breadcrumb__sep" aria-hidden="true">&gt;</span>',
         'wrap_before' => '<nav class="woocommerce-breadcrumb breadcrumbs" aria-label="' . esc_attr__('Brotkrumen', 'macoffice') . '">',
         'wrap_after'  => '</nav>',
         'home'        => __('Startseite', 'macoffice'),
     ));
-    echo '</div>';
+    echo '</div></div>';
 }
 add_action('woocommerce_before_main_content', 'macoffice_wc_breadcrumb', 5);
 

@@ -40,9 +40,12 @@
     &--primary {
         background: var(--color-primary);
         border-color: var(--color-primary);
-        color: var(--color-white);
+        color: var(--color-on-primary);
 
-        &:hover {
+        // Schrift bleibt hell: a:hover (base/typography) färbt Links sonst dunkelrot auf dunkelrotem Grund
+        &:hover,
+        &:focus-visible {
+            color:        var(--color-on-primary);
             background:   var(--color-primary-dark);
             border-color: var(--color-primary-dark);
             transform:    translateY(-1px);
@@ -62,7 +65,7 @@
 
         &:hover {
             background: var(--color-primary);
-            color:      var(--color-white);
+            color:      var(--color-on-primary);
             transform:  translateY(-1px);
         }
 

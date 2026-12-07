@@ -346,6 +346,7 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     margin: 0;
     padding: $spacing-3 $spacing-3 0;
     font-size: var(--text-base);
+    font-weight: $font-weight-bold;
     color: var(--color-on-footer);
   }
 

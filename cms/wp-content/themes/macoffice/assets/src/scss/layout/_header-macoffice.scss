@@ -21,6 +21,17 @@ header.site-header {
     border-bottom: 3px solid var(--color-primary);
 }
 
+// Hintergrund wie der Seitenbereich (--color-background), nicht weiß (--color-surface).
+// Mit "header." wie oben: gleiche Spezifität-Falle gegen layout/navigation und die Dark-Mode-Regel dort.
+header.site-header,
+body .mobile-menu {
+    background: var(--color-background);
+}
+
+[data-theme="dark"] header.site-header {
+    background: color-mix(in srgb, var(--color-background) 95%, transparent);
+}
+
 // Schmalerer Header ab Desktop-Breite (unter lg gelten die kompakten Mobil-Regeln aus layout/navigation).
 // Vorher: .site-header 16px + .site-navigation 32px Padding oben/unten, Menüpunkte mit 32px seitlich.
 // Jetzt: Gesamthöhe ca. 86px inkl. Linie. Die Menüpunkte behalten ihre Höhe (Untermenüs hängen an ihnen).

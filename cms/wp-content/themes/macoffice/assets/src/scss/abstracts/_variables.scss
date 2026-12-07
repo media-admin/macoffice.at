@@ -117,6 +117,8 @@ $color-primary-dark:        #861e21;  // darken($color-primary, 7%)
 $color-primary-darker:      #6f191c;  // darken($color-primary, 12%)
 
 $color-success-dark:        #075b3f;  // darken($color-success, 20%)
+$color-price:               #1a7f37;  // Preise (Grün, Kontrast ca. 5,1:1 auf Weiß, 4,7:1 auf #f5f5f5)
+$color-price-dark-mode:     #4ade80;  // Preise im Dark Mode (Kontrast ca. 10:1 auf #141414)
 $color-success-light-bg:    #b5f8e2;  // lighten($color-success, 45%)
 
 $color-warning-dark:        #c47e08;  // darken($color-warning, 10%)
@@ -204,6 +206,7 @@ $color-input-bg:   $color-white;
 
   // Status
   --color-success:        #{$color-success};
+  --color-price:          #{$color-price};
   --color-warning:        #{$color-warning};
   --color-error:          #{$color-error};
   --color-info:           #{$color-info};
@@ -297,6 +300,7 @@ $color-input-bg:   $color-white;
   --color-on-primary:     #ffffff;
   --color-primary-dark:   #a62f33;
   --color-primary-darker: #8c2629;
+  --color-price:          #{$color-price-dark-mode};
   --color-secondary:      #a3a3a3;
   --color-accent:         #e5686c;
   --color-bar-bg:         #2a2a2a;

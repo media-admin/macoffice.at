@@ -22,10 +22,13 @@ get_template_part( 'template-parts/components/breadcrumbs' );
         $hero         = function_exists( 'media_lab_get_hero_image' ) ? media_lab_get_hero_image() : null;
         $has_hero     = ! empty( $hero );
         $has_thumb    = ! $has_hero && has_post_thumbnail();
+
+        // Inhalt teilen: Text vor der ersten H2 steht neben dem Beitragsbild, ab der ersten H2 in voller Container-Breite
+        [ $content_intro, $content_full ] = macoffice_split_post_content();
         ?>
 
         <?php /* ── Layout: bei vorhandenem Beitragsbild steht das Bild links neben Intro UND Inhalt ─────── */ ?>
-        <div class="single-post__layout<?php echo $has_thumb ? ' single-post__layout--has-image' : ''; ?>">
+        <div class="single-post__layout<?php echo $has_thumb ? ' single-post__layout--has-image' : ''; ?><?php echo '' !== $content_full ? ' single-post__layout--split' : ''; ?>">
 
         <?php /* ── Beitragsbild (nur ohne Hero): im Originalformat, nie zugeschnitten ─────── */ ?>
         <?php if ( $has_thumb ) : ?>
@@ -86,7 +89,7 @@ get_template_part( 'template-parts/components/breadcrumbs' );
                 <span class="single-post__meta-sep" aria-hidden="true">·</span>
 
                 <time class="single-post__date" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
-                    <?php the_date(); ?>
+                    <?php echo esc_html( get_the_date() ); ?>
                 </time>
 
                 <?php if ( get_the_modified_date() !== get_the_date() ) : ?>
@@ -111,23 +114,26 @@ get_template_part( 'template-parts/components/breadcrumbs' );
 
         </div><!-- .single-post__intro -->
 
-        <?php /* ── Inhalt ───────────────────────────────────────────────── */ ?>
+        <?php /* ── Inhalt: Teil vor der ersten H2 (neben dem Beitragsbild) ─────── */ ?>
+        <?php if ( '' !== trim( $content_intro ) ) : ?>
         <div class="single-post__content entry-content">
-            <?php
-            the_content( sprintf(
-                '<span class="screen-reader-text">%s</span>',
-                esc_html__( 'Weiterlesen', 'macoffice' )
-            ) );
+            <?php echo $content_intro; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content-gefiltert ?>
 
-            wp_link_pages( [
-                'before' => '<div class="page-links">' . esc_html__( 'Seiten:', 'macoffice' ),
-                'after'  => '</div>',
-            ] );
-            ?>
+            <?php if ( '' === $content_full ) { macoffice_post_page_links(); } ?>
         </div>
+        <?php endif; ?>
 
         </div><!-- .single-post__main -->
         </div><!-- .single-post__layout -->
+
+        <?php /* ── Inhalt ab der ersten H2: volle Container-Breite ─────── */ ?>
+        <?php if ( '' !== $content_full ) : ?>
+        <div class="single-post__content single-post__content--full entry-content">
+            <?php echo $content_full; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content-gefiltert ?>
+
+            <?php macoffice_post_page_links(); ?>
+        </div>
+        <?php endif; ?>
 
         <?php /* ── Tags ─────────────────────────────────────────────────── */ ?>
         <?php

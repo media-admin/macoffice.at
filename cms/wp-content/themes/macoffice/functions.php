@@ -81,6 +81,7 @@ require_once get_template_directory() . '/inc/enqueue.php';
 require_once get_template_directory() . '/inc/performance.php';
 require_once get_template_directory() . '/inc/shortcode-overrides.php';
 require_once get_template_directory() . '/inc/contact-extras.php';
+require_once get_template_directory() . '/inc/content-formatting.php';
 
 
 // Optional components (only if files exist)

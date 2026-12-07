@@ -109,6 +109,14 @@ $single-layout-max-width: none !default;
 
 .single-post__main { min-width: 0; }
 
+// Ab der ersten H2 läuft der Inhalt in voller Container-Breite unter Bild und Intro (eigener Container,
+// siehe single.php). Der obere Teil neben dem Bild schließt dann ohne großen Abstand an.
+.single-post__layout--split {
+    margin-bottom: var(--space-md);
+
+    .single-post__content { margin-bottom: 0; }
+}
+
 .single-post__intro {
     margin-bottom: var(--space-md);
 

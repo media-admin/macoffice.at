@@ -119,6 +119,38 @@
         option { background: var(--color-card-bg); color: var(--color-text); }
     }
 
+    // ── Mobil: weniger Innenabstand, mehr Platz für den Text ─────────────────
+    // Auf schmalen Bildschirmen gehen mit 32px links/rechts im Feld sonst
+    // über 60px Breite für den Text verloren.
+    @include respond-below('md') {
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="url"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        input[type="search"],
+        select {
+            height:  44px;
+            padding: $spacing-1 $spacing-2;
+        }
+
+        textarea {
+            min-height: 120px;
+            padding:    $spacing-1 $spacing-2;
+        }
+
+        select {
+            padding-right:       $spacing-5;       // Platz für Pfeil
+            background-position: right $spacing-2 center, right calc(#{$spacing-2} + 6px) center;
+        }
+
+        input[type="file"] { padding: $spacing-1 $spacing-2; }
+
+        .wpcf7-acceptance .wpcf7-list-item { padding: $spacing-2; }
+    }
+
     // ── Checkbox / Radio ──────────────────────────────────────────────────────
 
     .wpcf7-list-item {
@@ -267,6 +299,8 @@
     font-size:     $font-size-sm;
     font-weight:   500;
     border:        2px solid transparent;
+
+    @include respond-below('md') { padding: $spacing-2; }
 
     &::before {
         flex-shrink: 0;

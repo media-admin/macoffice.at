@@ -173,7 +173,12 @@
     box-shadow: none;
   }
 
-  .modal__body { padding: $spacing-2 var(--space-lg) var(--space-md); }
+  .modal__body {
+    padding: $spacing-2 var(--space-lg) var(--space-md);
+
+    // Mobil: schmalere Seitenränder, mehr Breite für die Felder
+    @include respond-below('md') { padding: $spacing-2 $spacing-2 $spacing-3; }
+  }
 
   .modal__close {
     position: absolute;

@@ -647,55 +647,57 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
     // Die Artikelnummer bricht nie um (sonst nach „ML-“)
     .mlw-loop-sku { white-space: nowrap; }
 
-    // Kartenlink: alles untereinander, linksbündig (Preis, Artikelnummer, Verfügbarkeit, Kategorien), Bild/Marke/Titel volle Breite
-    .woocommerce-loop-product__link {
-        display:               grid !important;
-        grid-template-columns: minmax(0, 1fr);
-        align-content:         start;
-        padding-bottom:        $spacing-3;
-        text-decoration:       none !important;
+    // Kartenlink: `display: contents`, damit Bild, Titel, Preis, Artikelnummer, Verfügbarkeit und Kategorien
+    // zusammen mit den Germanized-Hinweisen (Geschwister des Links) in EINER Spalte stehen und per `order` sortiert
+    // werden können. Reihenfolge: Bild/Marke/Titel (order 0), Preis, MwSt.-Hinweis, Artikelnummer, Verfügbarkeit,
+    // Kategorien, Abstand, Merkzettel-Button. Der Link bleibt klickbar (Klicks auf die Kinder gelten für den Link).
+    .woocommerce-loop-product__link { display: contents !important; }
 
-        > * { grid-column: 1; }
-
-        > .price {
-            order:      1;
-            padding:    $spacing-3 $spacing-4 0 !important;
-        }
-
-        // Zweite Zeile: Artikelnummer unter dem Preis
-        > .mlw-loop-sku {
-            order:      2;
-            padding:    $spacing-1 $spacing-4 0;
-        }
-
-        // Dritte Zeile: Verfügbarkeit (Punkt + Text) unter der Artikelnummer
-        > .mlw-loop-availability {
-            order:        3;
-            justify-self: start;
-            text-align:   left;
-            padding:      $spacing-1 $spacing-4 0;
-        }
-
-        // Vierte Zeile: alle Kategorien, volle Breite, linksbündig
-        > .mlw-loop-category {
-            order:      4;
-            text-align: left;
-            padding:    $spacing-1 $spacing-4 0;
-        }
+    .woocommerce-loop-product__link > .price {
+        order:      1;
+        padding:    $spacing-3 $spacing-4 0 !important;
     }
 
-    // Germanized-Hinweise (exkl. MwSt., zzgl. Versandkosten) stehen als Geschwister UNTER dem
-    // Kartenlink direkt in der Karte, die Karte selbst hat keinen Innenabstand.
+    // Germanized-Hinweise (inkl. MwSt., zzgl. Versandkosten) direkt unter dem Preis
     .wc-gzd-additional-info-loop {
+        order:       2;
         margin:      0;
-        padding:     0 $spacing-4;
+        padding:     $spacing-1 $spacing-4 0;
         font-size:   var(--text-xs);
         line-height: 1.6;
         color:       var(--color-text-muted);
 
         a { color: inherit; text-decoration: underline; &:hover { color: var(--color-primary-text); } }
+    }
 
-        &:last-of-type { padding-bottom: $spacing-4; }
+    // Artikelnummer unter den Hinweisen
+    .woocommerce-loop-product__link > .mlw-loop-sku {
+        order:      3;
+        padding:    $spacing-1 $spacing-4 0;
+    }
+
+    // Verfügbarkeit (Punkt + Text) unter der Artikelnummer
+    .woocommerce-loop-product__link > .mlw-loop-availability {
+        order:        4;
+        align-self:   flex-start;
+        text-align:   left;
+        padding:      $spacing-1 $spacing-4 0;
+    }
+
+    // Alle Kategorien, volle Breite, linksbündig
+    .woocommerce-loop-product__link > .mlw-loop-category {
+        order:      5;
+        text-align: left;
+        padding:    $spacing-1 $spacing-4 0;
+    }
+
+    // Abstand zwischen Karteninhalt und Merkzettel-Button (ersetzt das frühere Padding unter dem Kartenlink)
+    &::after {
+        content:     '';
+        display:     block;
+        flex:        none;
+        order:       5;
+        height:      $spacing-3;
     }
 
     // Merkzettel-Button ("Auf den Merkzettel", Katalog-Modus): Pille über die Kartenbreite, ganz unten in der Karte
@@ -707,6 +709,7 @@ $ml-chevron-svg: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
         width:           fit-content !important;   // nicht über die volle Kartenbreite (Plugin setzt width: 100%)
         max-width:       calc(100% - #{$spacing-4 * 2}) !important;
         height:          auto !important;
+        order:           6;
         margin:          auto auto $spacing-4 $spacing-4 !important;   // auto oben: Button sitzt bei gleich hohen Karten unten, links bündig mit dem Text
         padding:         $spacing-1 $spacing-3 !important;
         border-radius:   $radius-full !important;

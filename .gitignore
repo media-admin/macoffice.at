@@ -64,6 +64,7 @@
 # THEMES – Standard WP Themes
 # ============================================
 /cms/wp-content/themes/twenty*/
+/cms/wp-content/themes/ipsum/
 
 # ============================================
 # BUILD & DEPENDENCIES

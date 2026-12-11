@@ -59,6 +59,11 @@
 !/cms/wp-content/plugins/index.php
 !/cms/wp-content/plugins/media-lab-*/
 !/cms/wp-content/plugins/macoffice-project/
+# Kit-Plugins, die nicht im Projekt-Repo liegen (11.12.2026): kommen aus dem
+# Starter Kit und werden per SFTP/Kit-Update eingespielt.
+/cms/wp-content/plugins/media-lab-agency-core/
+/cms/wp-content/plugins/media-lab-woocommerce/
+/cms/wp-content/plugins/media-lab-backup/
 
 # ============================================
 # THEMES – Standard WP Themes

@@ -1,0 +1,161 @@
+@use '../abstracts' as *;
+
+// =============================================================================
+// macoffice: Header und Menü auf Mobilgeräten (unter lg)
+// An die bisherige Live-Seite angeglichen: Logo, Händler-Zeichen und Burger in einer Zeile,
+// darunter die Kontaktleiste (Telefon, E-Mail, Fernwartung, Suche), Menü als zentrierte Liste.
+// Farben, Schriften und Abstände kommen aus den Design-Tokens. Wird nach layout/navigation geladen,
+// damit die Regeln dort überschrieben werden.
+// =============================================================================
+
+// Die Kontaktleiste und ihre Hilfsklassen gibt es nur mobil
+.site-header__mobile-bar { display: none; }
+
+@include respond-below('lg') {
+
+    // ── Top-Leiste: nur noch der schmale Streifen (Inhalt steht in der Kontaktleiste) ──
+    .top-header {
+        height:   $spacing-1;
+        overflow: hidden;
+
+        .top-header__inner,
+        .top-header__toggle { display: none; }
+    }
+
+    // ── Kopfzeile: Logo | Trenner | Händler-Zeichen | Burger ──
+    header.site-header .site-navigation {
+        gap: var(--space-sm);
+    }
+
+    // Such- und Umschalter-Knopf sitzen mobil in der Kontaktleiste
+    header.site-header .site-header__actions { display: none; }
+
+    // Nur das erste Zeichen ("Autorisierter Händler"): das Bild enthält beide Zeichen nebeneinander,
+    // der Rahmen schneidet auf die linke Hälfte zu (Zeichen 1 ist ca. 110 von 220 Einheiten breit)
+    header.site-header .site-header__certificates {
+        --certificates-height: 1.6rem;
+
+        display:        inline-flex;
+        flex-shrink:    0;
+        overflow:       hidden;
+        box-sizing:     content-box;
+        width:          calc(var(--certificates-height) * 3.5);
+        margin-left:    0;
+        padding-left:   var(--space-sm);
+        align-self:     center;
+        margin-bottom:  0;
+    }
+
+    header.site-header .site-header__certificates-img {
+        height:   var(--certificates-height);
+        width:    auto;
+        max-width: none;
+    }
+
+    // Burger: drei Linien ohne Rahmen, am rechten Rand
+    header.site-header .mobile-menu-toggle {
+        margin-left:   auto;
+        width:         44px;
+        height:        44px;
+        border:        0;
+        border-radius: 0;
+        background:    transparent;
+
+        &:hover {
+            border: 0;
+            background: transparent;
+        }
+
+        span {
+            width:  30px;
+            height: 3px;
+            border-radius: $radius-full;
+            background: var(--color-text-muted);
+
+            &::before,
+            &::after {
+                height:     3px;
+                border-radius: $radius-full;
+                background: var(--color-text-muted);
+            }
+
+            &::before { top: -9px; }
+            &::after  { bottom: -9px; }
+        }
+
+        &.is-active span {
+            background: transparent;
+
+            &::before { top: 0;    transform: rotate(45deg); }
+            &::after  { bottom: 0; transform: rotate(-45deg); }
+        }
+    }
+
+    // ── Kontaktleiste unter dem Header ──
+    .site-header__mobile-bar {
+        display:       block;
+        background:    var(--color-background);
+        border-bottom: 3px solid var(--color-primary);
+    }
+
+    .site-header__mobile-bar-inner {
+        display:     flex;
+        flex-wrap:   wrap;
+        align-items: center;
+        gap:         $spacing-1 var(--space-md);
+        max-width:   $container-width-wide;
+        margin:      0 auto;
+        padding:     $spacing-2 var(--container-padding);
+    }
+
+    .mobile-bar__item {
+        display:         inline-flex;
+        align-items:     center;
+        gap:             $spacing-1;
+        min-height:      2.5rem;
+        color:           var(--color-text-muted);
+        font-size:       var(--text-base);
+        font-weight:     $font-weight-semibold;
+        text-decoration: none;
+
+        svg { flex-shrink: 0; }
+
+        &:hover,
+        &:focus-visible { color: var(--color-primary-text); }
+    }
+
+    // Suche und Umschalter: rechts in der letzten Zeile
+    .mobile-bar__actions {
+        display:     flex;
+        align-items: center;
+        gap:         calc(#{$spacing-1} * 1.5);
+        margin-left: auto;
+    }
+
+    // ── Menü: zentrierte Liste ohne Trennlinien (wie die bisherige Seite) ──
+    body .mobile-menu {
+        text-align: center;
+
+        li { border-bottom: 0; }
+
+        > ul > li > a {
+            justify-content: center;
+            gap:             $spacing-1;
+            min-height:      4rem;
+            padding-block:   $spacing-1;
+            color:           var(--color-text-muted);
+            font-size:       var(--text-xl);
+            font-weight:     $font-weight-bold;
+        }
+
+        > ul > li.current-menu-item > a,
+        > ul > li.current_page_item > a,
+        > ul > li > a:hover { color: var(--color-primary-text); }
+
+        // Untermenüs ebenfalls zentriert
+        .sub-menu a {
+            justify-content: center;
+            padding-inline:  $spacing-2;
+        }
+    }
+}

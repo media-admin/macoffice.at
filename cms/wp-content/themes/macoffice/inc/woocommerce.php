@@ -76,6 +76,56 @@ function macoffice_wc_breadcrumb() {
 add_action('woocommerce_before_main_content', 'macoffice_wc_breadcrumb', 5);
 
 /**
+ * Unterkategorien auf Kategorieseiten (wie auf der bisherigen Seite): Kacheln mit den direkten Unterkategorien
+ * über Ergebnisanzahl, Sortierung und Produktliste. Die Produkte der Unterkategorien stehen weiterhin in der Liste
+ * (WooCommerce schließt sie in die Abfrage ein). Nur auf der ersten Seite der Liste.
+ *
+ * WooCommerce selbst gibt Unterkategorien nur aus, wenn die Einstellung "Anzeige der Kategorieseite" auf
+ * "Unterkategorien" oder "Beides" steht, dann als Kacheln mitten im Produktraster. Der Filter schaltet das ab,
+ * damit sie nicht doppelt erscheinen.
+ */
+add_filter( 'pre_option_woocommerce_category_archive_display', '__return_empty_string' );
+
+function macoffice_wc_subcategories() {
+    if ( ! is_product_category() || is_paged() ) {
+        return;
+    }
+
+    $current = get_queried_object();
+    if ( ! $current || empty( $current->term_id ) ) {
+        return;
+    }
+
+    $terms = get_terms( array(
+        'taxonomy'   => 'product_cat',
+        'parent'     => (int) $current->term_id,
+        'hide_empty' => true,
+        'pad_counts' => true, // zählt die Produkte tieferer Ebenen mit
+        'orderby'    => 'name',
+        'order'      => 'ASC',
+    ) );
+
+    if ( is_wp_error( $terms ) || empty( $terms ) ) {
+        return;
+    }
+
+    echo '<nav class="product-subcategories" aria-label="' . esc_attr__( 'Unterkategorien', 'macoffice' ) . '"><ul class="product-subcategories__list">';
+    foreach ( $terms as $term ) {
+        $link = get_term_link( $term );
+        if ( is_wp_error( $link ) ) {
+            continue;
+        }
+        printf(
+            '<li class="product-subcategories__item"><a class="product-subcategories__link" href="%s"><span class="product-subcategories__title">%s</span></a></li>',
+            esc_url( $link ),
+            esc_html( $term->name )
+        );
+    }
+    echo '</ul></nav>';
+}
+add_action( 'woocommerce_before_shop_loop', 'macoffice_wc_subcategories', 5 );
+
+/**
  * Custom Add to Cart button text
  */
 add_filter('woocommerce_product_single_add_to_cart_text', function($text) {

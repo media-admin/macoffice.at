@@ -363,6 +363,49 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
     </nav>
 </header>
 
+<?php
+// Mobile Kontaktleiste unter dem Header (nur unter lg): Telefon, E-Mail, Fernwartung, Suche, Umschalter.
+// Liegt bewusst außerhalb des sticky Headers: sie scrollt mit, und das Vollbild-Menü deckt sie beim Öffnen ab.
+$mb_phone  = function_exists( 'get_field' ) ? get_field( 'top_header_phone', 'option' ) : null;
+$mb_email  = function_exists( 'get_field' ) ? get_field( 'top_header_email', 'option' ) : null;
+$mb_extras = macoffice_contact_extras();
+$mb_phone_ok = ! empty( $mb_phone['enable'] ) && ! empty( $mb_phone['number'] );
+$mb_email_ok = ! empty( $mb_email['enable'] ) && ! empty( $mb_email['address'] );
+?>
+<div class="site-header__mobile-bar" role="complementary" aria-label="<?php esc_attr_e( 'Kontakt', 'macoffice' ); ?>">
+    <div class="site-header__mobile-bar-inner">
+        <?php if ( $mb_phone_ok ) : ?>
+        <a class="mobile-bar__item" href="tel:<?php echo esc_attr( preg_replace( '/\s+/', '', $mb_phone['number'] ) ); ?>">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.53 2 2 0 0 1 3.6 1.37h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span><?php echo esc_html( ! empty( $mb_phone['display'] ) ? $mb_phone['display'] : $mb_phone['number'] ); ?></span>
+        </a>
+        <?php endif; ?>
+        <?php if ( $mb_email_ok ) : ?>
+        <a class="mobile-bar__item" href="mailto:<?php echo esc_attr( $mb_email['address'] ); ?>" data-modal-trigger="email-info-modal">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span><?php echo esc_html( $mb_email['address'] ); ?></span>
+        </a>
+        <?php endif; ?>
+        <?php if ( ! empty( $mb_extras['remote_support_url'] ) ) : ?>
+        <a class="mobile-bar__item" href="<?php echo esc_url( $mb_extras['remote_support_url'] ); ?>">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2M9 12h6"/></svg>
+            <span><?php esc_html_e( 'Fernwartung', 'macoffice' ); ?></span>
+        </a>
+        <?php endif; ?>
+        <div class="mobile-bar__actions">
+            <button type="button" class="header-action header-action--search" data-modal-trigger="site-search-modal" aria-label="<?php esc_attr_e( 'Suche öffnen', 'macoffice' ); ?>">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+            <?php if ( $dark_mode_on ) : ?>
+            <button type="button" class="header-action header-action--theme" data-theme-toggle aria-label="<?php esc_attr_e( 'Zum dunklen Modus wechseln', 'macoffice' ); ?>">
+                <svg class="header-action__icon header-action__icon--to-dark" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="header-action__icon header-action__icon--to-light" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
 <!-- Mobile Menu -->
 <div class="mobile-menu" role="navigation" aria-label="Mobile Navigation">
     <?php

@@ -7,7 +7,7 @@
  *   wird sofort markiert, die Antwort beim Darüberfahren vorgeladen. Die Scrollposition bleibt erhalten.
  * - Die Adresse wird per History-API aktualisiert (Zurück-Button, Teilen).
  * - Gerät und Thema samt Preis werden in das Reparatur-Anfrageformular (Contact Form 7, Felder "device", "repair" und
- *   als erste Zeilen der "error-description": Geräte-Art, Geräte-Kategorie, Thema mit Preis) eingetragen.
+ *   als erste Zeile der "error-description") eingetragen. "device" enthält Geräte-Art, Geräte-Kategorie und Modell.
  */
 
 const PARAMS = ['cat', 'cat2', 'cat3', 'device', 'repair'];
@@ -276,20 +276,13 @@ export default class ServicePrices {
     const summary = this.body.querySelector('.service-prices__summary');
     const device = summary?.dataset.device || '';
     const repair = summary?.dataset.repair || '';
-    const type = summary?.dataset.type || '';
-    const category = summary?.dataset.category || '';
-
-    // Automatischer Block am Anfang der Fehlerbeschreibung: Geräte-Art, Geräte-Kategorie, Thema (nur wenn ein Thema gewählt ist)
-    const lines = repair
-      ? [type && `Geräte-Art: ${type}`, category && `Geräte-Kategorie: ${category}`, `Thema: ${repair}`].filter(Boolean)
-      : [];
 
     document.querySelectorAll('form.wpcf7-form').forEach((form) => {
       if (!form.querySelector('[name="device"]') || !form.querySelector('[name="repair"]')) return;
       this.setField(form.querySelector('[name="device"]'), device);
       this.setField(form.querySelector('[name="repair"]'), repair, true);
       const description = form.querySelector('[name="error-description"]');
-      if (description) this.setDescription(description, lines.join('\n'));
+      if (description) this.setDescription(description, repair ? `Thema: ${repair}` : '');
     });
   }
 
@@ -306,8 +299,8 @@ export default class ServicePrices {
   }
 
   /**
-   * Fehlerbeschreibung: Der Block am Anfang ("Geräte-Art: …", "Geräte-Kategorie: …", "Thema: … – € … inkl. USt.")
-   * wird automatisch gesetzt bzw. ersetzt. Was der Kunde selbst schreibt, bleibt darunter unverändert erhalten.
+   * Fehlerbeschreibung: Die erste Zeile "Thema: … – € … inkl. USt." wird automatisch gesetzt bzw. ersetzt. Was der
+   * Kunde selbst schreibt, bleibt darunter unverändert erhalten.
    */
   setDescription(textarea, line) {
     const last = textarea.dataset.spAuto || '';

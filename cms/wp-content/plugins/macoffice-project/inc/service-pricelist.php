@@ -468,17 +468,27 @@ function macoffice_sp_render( array $sel, string $base ): string {
     $type_name     = $cat ? $name_of( $categories1, $cat ) : '';
     $category_name = $cat2 ? $name_of( $categories2, $cat2 ) : '';
 
+    // Feld "Gerät" im Anfrageformular: Geräte-Art, Geräte-Kategorie, Modell (z. B. "Mac MacBook Pro [Modell]").
+    // Beginnt der folgende Name schon mit dem vorherigen Teil (ganzes Wort), wird er nicht doppelt geschrieben.
+    if ( '' !== $device_name ) {
+        $form_device = $device_name;
+        foreach ( array_reverse( array_filter( array( $type_name, $category_name ) ) ) as $prefix ) {
+            if ( ! preg_match( '/^' . preg_quote( $prefix, '/' ) . '(\s|$)/iu', $form_device ) ) {
+                $form_device = $prefix . ' ' . $form_device;
+            }
+        }
+        $device_name = $form_device;
+    }
+
     $repair_label = '';
     if ( $selected ) {
         $selected_price = (float) $selected->preis;
         $repair_label   = sprintf( '%s – %s inkl. USt.', $selected->name, fmod( $selected_price, 1 ) ? '€ ' . number_format_i18n( $selected_price, 2 ) : '€ ' . number_format_i18n( $selected_price, 0 ) . ',-' );
     }
     printf(
-        '<div class="service-prices__summary" hidden data-device="%s" data-repair="%s" data-type="%s" data-category="%s"></div>',
+        '<div class="service-prices__summary" hidden data-device="%s" data-repair="%s"></div>',
         esc_attr( $device_name ),
-        esc_attr( $repair_label ),
-        esc_attr( $type_name ),
-        esc_attr( $category_name )
+        esc_attr( $repair_label )
     );
 
     if ( $selected ) {

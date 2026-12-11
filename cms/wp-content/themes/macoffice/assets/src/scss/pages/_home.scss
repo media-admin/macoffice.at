@@ -275,29 +275,23 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
     @include focus-ring;
   }
 
-  // Symbole halb so groß wie die Kachel (vorher volle Breite)
-  // Quadratischer Rahmen mit festem Seitenverhältnis (flex: 0 0 auto: schrumpft in der Flex-Spalte nie),
-  // das Bild füllt ihn absolut und wird nur eingepasst (contain). So verzerrt es sich auf keiner Bildschirmbreite,
-  // auch nicht durch die width/height-Attribute, die WordPress an das Bild schreibt.
+  // Symbole halb so groß wie die Kachel (vorher volle Breite).
+  // Das Symbol ist ein Hintergrundbild (inline per style="background-image") im quadratischen Rahmen:
+  // background-size: contain behält das Seitenverhältnis der SVG-Datei auf jedem Gerät (auch Safari/iOS), ohne
+  // object-fit/aspect-ratio. Quadrat ohne aspect-ratio: Höhe 0 plus unteres Padding in Prozent. Das bezieht sich wie
+  // width auf die Breite der Kachel, ergibt also genauso viel wie die halbe Breite.
+  // flex: 0 0 auto: schrumpft in der Flex-Spalte nie.
+  // Die Symbole sind schwarz: dunkelgrau über Deckkraft (Grau der Top-Leiste), im Dunkelmodus
+  // invertiert, dann entsprechend hellgrau.
   &__media {
-    position: relative;
     display: block;
     flex: 0 0 auto;
     width: 50%;
-    aspect-ratio: 1 / 1;
-  }
-
-  // Die Symbole sind schwarz: dunkelgrau über Deckkraft (Grau der Top-Leiste), im Dunkelmodus
-  // invertiert, dann entsprechend hellgrau
-  &__image {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    object-fit: contain;
-    object-position: center;
+    height: 0;
+    padding-bottom: 50%;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
     opacity: 0.68;
 
     [data-theme="dark"] & { filter: invert(1); }

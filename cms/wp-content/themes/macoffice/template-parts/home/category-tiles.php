@@ -27,15 +27,13 @@ if ( is_wp_error( $terms ) || empty( $terms ) ) {
                 if ( is_wp_error( $link ) ) {
                     continue;
                 }
-                $thumb_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+                $thumb_id  = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+                $thumb_url = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'medium' ) : '';
                 ?>
                 <li class="home-category">
                     <a class="home-category__link" href="<?php echo esc_url( $link ); ?>">
-                        <span class="home-category__media">
-                            <?php if ( $thumb_id ) {
-                                echo wp_get_attachment_image( $thumb_id, 'medium', false, array( 'class' => 'home-category__image', 'alt' => '', 'loading' => 'lazy' ) );
-                            } ?>
-                        </span>
+                        <?php // Symbol als Hintergrundbild: bleibt auf jedem Gerät unverzerrt (siehe pages/_home.scss) ?>
+                        <span class="home-category__media" aria-hidden="true"<?php echo $thumb_url ? ' style="background-image:url(\'' . esc_url( $thumb_url ) . '\')"' : ''; ?>></span>
                         <span class="home-category__title"><?php echo esc_html( $term->name ); ?></span>
                     </a>
                 </li>

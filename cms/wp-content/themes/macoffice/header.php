@@ -364,7 +364,8 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
 </header>
 
 <?php
-// Mobile Kontaktleiste unter dem Header (nur unter lg): Telefon, E-Mail, Fernwartung, Suche, Umschalter.
+// Mobile Kontaktleiste unter dem Header (nur unter lg): Telefon, E-Mail, Notfall, Suche, Umschalter.
+// Fernwartung gibt es hier bewusst nicht (am Handy wird sie in der Regel nicht genutzt); sie steht in der Top-Leiste am Desktop.
 // Liegt bewusst außerhalb des sticky Headers: sie scrollt mit, und das Vollbild-Menü deckt sie beim Öffnen ab.
 $mb_phone  = function_exists( 'get_field' ) ? get_field( 'top_header_phone', 'option' ) : null;
 $mb_email  = function_exists( 'get_field' ) ? get_field( 'top_header_email', 'option' ) : null;
@@ -386,10 +387,10 @@ $mb_email_ok = ! empty( $mb_email['enable'] ) && ! empty( $mb_email['address'] )
             <span><?php echo esc_html( $mb_email['address'] ); ?></span>
         </a>
         <?php endif; ?>
-        <?php if ( ! empty( $mb_extras['remote_support_url'] ) ) : ?>
-        <a class="mobile-bar__item" href="<?php echo esc_url( $mb_extras['remote_support_url'] ); ?>">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2M9 12h6"/></svg>
-            <span><?php esc_html_e( 'Fernwartung', 'macoffice' ); ?></span>
+        <?php if ( ! empty( $mb_extras['emergency_email'] ) ) : ?>
+        <a class="mobile-bar__item" href="mailto:<?php echo esc_attr( $mb_extras['emergency_email'] ); ?>" data-modal-trigger="email-emergency-modal">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span><?php esc_html_e( 'Notfall', 'macoffice' ); ?></span>
         </a>
         <?php endif; ?>
         <div class="mobile-bar__actions">

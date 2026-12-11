@@ -195,7 +195,8 @@ body .mobile-menu {
     align-items: flex-start;
     padding-top: $spacing-7;
 
-    @include respond-below('md') { padding-top: $spacing-4; }
+    // Am Handy so breit wie möglich: kaum Rand um das Fenster
+    @include respond-below('md') { padding: $spacing-2 $spacing-1; }
 }
 
 .modal--search {
@@ -213,8 +214,18 @@ body .mobile-menu {
         border:     1px solid var(--color-border);
     }
 
+    // Am Handy volle Breite des Bildschirms (abzüglich des schmalen Rands der .modal); min-width: 0 verhindert,
+    // dass das Suchfeld das Fenster über den Bildschirmrand hinaus aufweitet (kein horizontales Scrollen)
+    @include respond-below('md') {
+        .modal__dialog { width: 100%; max-width: 100%; min-width: 0; }
+    }
+
     // Oben Platz für das ×, damit es nicht auf dem Suchfeld liegt
-    .modal__body { padding: $spacing-6 var(--space-md) var(--space-md); }
+    .modal__body {
+        padding: $spacing-6 var(--space-md) var(--space-md);
+
+        @include respond-below('md') { padding: $spacing-6 $spacing-2 $spacing-2; }
+    }
 
     .modal__close {
         position: absolute;

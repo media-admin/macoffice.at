@@ -10,6 +10,7 @@
  *   2. Verwendung: Welche Anhänge sind irgendwo eingebunden (Titelbild, Produktgalerie, ACF-Felder, Inhalte,
  *      Optionen, Kategoriebilder, Newsletter/Formulare von Fluent*)? Alle übrigen sind "Kandidaten".
  *   3. Kandidaten nach Zuordnung sortiert (an vorhandenem Beitrag angehängt / ohne Zuordnung / Eltern gelöscht).
+ *      Bei Kandidaten mit gleichnamigem Anhang: Wird eine andere Kopie verwendet, und ist sie gleich groß?
  *   4. Datenbank: größte Tabellen, Beitragsarten, verwaiste Meta-Zeilen, Optionen, Action Scheduler.
  *   5. WP All Import: Einstellungen der Importe (nur Bild- und Lösch-Optionen, keine Zugangsdaten).
  *
@@ -160,6 +161,7 @@ do {
             'mime'     => (string) $r['post_mime_type'],
             'file'     => '',
             'size'     => 0,
+            'osize'    => 0, // Größe der Originaldatei (ohne Vorschaubilder), 0 = unbekannt
             'has_size' => false,
         );
     }
@@ -177,6 +179,12 @@ do {
             if ( preg_match_all( '~s:8:"filesize";i:(\d+);~', $v, $sz ) ) {
                 $att[ $id ]['size']     = (int) array_sum( array_map( 'intval', $sz[1] ) );
                 $att[ $id ]['has_size'] = true;
+            }
+            // Erste "filesize"-Angabe vor "sizes" = Originaldatei (bei manchen Anhängen fehlt sie, dann bleibt 0)
+            $pos_fs    = strpos( $v, 's:8:"filesize"' );
+            $pos_sizes = strpos( $v, 's:5:"sizes"' );
+            if ( false !== $pos_fs && ( false === $pos_sizes || $pos_fs < $pos_sizes ) && preg_match( '~s:8:"filesize";i:(\d+);~', $v, $fs ) ) {
+                $att[ $id ]['osize'] = (int) $fs[1];
             }
             if ( preg_match( '~s:14:"original_image";s:\d+:"([^"]+)"~', $v, $o ) && '' !== $att[ $id ]['file'] ) {
                 $dir                                   = dirname( $att[ $id ]['file'] );
@@ -431,6 +439,51 @@ foreach ( $groups as $key => $list ) {
 }
 arsort( $dup_top );
 
+// Pro Kandidat: Gibt es eine gleichnamige Kopie, die verwendet wird, und ist sie gleich groß?
+//   Gruppe 1: gleichnamige Kopie wird verwendet UND hat dieselbe Dateigröße (praktisch sicher dieselbe Datei)
+//   Gruppe 2: gleichnamige Kopie wird verwendet, Größe weicht ab oder ist unbekannt (Bild vergleichen)
+//   Gruppe 3: Namens-Duplikat, aber keine Kopie wird verwendet (das Bild kommt gar nicht vor)
+//   Gruppe 4: kein Namens-Duplikat (einzeln prüfen)
+$group_of = array();
+foreach ( $groups as $key => $list ) {
+    if ( count( $list ) >= 2 ) {
+        foreach ( $list as $gid ) {
+            $group_of[ $gid ] = $key;
+        }
+    }
+}
+$wave_labels = array(
+    1 => '1 gleichnamige Kopie verwendet, gleich groß',
+    2 => '2 gleichnamige Kopie verwendet, Größe abweichend/unbekannt',
+    3 => '3 gleichnamige Kopien alle ungenutzt',
+    4 => '4 kein Namens-Duplikat',
+);
+$cand_info = array();
+foreach ( $candidates as $id ) {
+    $info = array( 'wave' => 4, 'copy' => '', 'used' => '' );
+    if ( isset( $group_of[ $id ] ) ) {
+        $used_copy = 0;
+        $same_copy = 0;
+        foreach ( $groups[ $group_of[ $id ] ] as $other ) {
+            if ( $other === $id || ! isset( $used[ $other ] ) ) {
+                continue;
+            }
+            $used_copy = $used_copy ?: $other;
+            if ( ! $same_copy && $att[ $id ]['osize'] > 0 && $att[ $id ]['osize'] === $att[ $other ]['osize'] ) {
+                $same_copy = $other;
+            }
+        }
+        if ( $same_copy ) {
+            $info = array( 'wave' => 1, 'copy' => $same_copy, 'used' => 'ja' );
+        } elseif ( $used_copy ) {
+            $info = array( 'wave' => 2, 'copy' => $used_copy, 'used' => 'ja' );
+        } else {
+            $info = array( 'wave' => 3, 'copy' => '', 'used' => 'nein' );
+        }
+    }
+    $cand_info[ $id ] = $info;
+}
+
 // ── Auswertung ausgeben ───────────────────────────────────────────────────────
 
 $sum_size = static function ( array $ids ) use ( $att ): int {
@@ -502,6 +555,16 @@ foreach ( $candidates as $id ) {
     $dups_in_candidates += isset( $dup_group_size[ $id ] ) ? 1 : 0;
 }
 $say( '   davon mit Namens-Duplikat in der Mediathek: ' . macoffice_audit_n( $dups_in_candidates ) );
+$wave_ids = array( 1 => array(), 2 => array(), 3 => array(), 4 => array() );
+foreach ( $cand_info as $id => $info ) {
+    $wave_ids[ $info['wave'] ][] = $id;
+}
+$say( '   Einteilung für das Aufräumen (Spalte "Gruppe" in der CSV, Größen inkl. Vorschaubilder):' );
+foreach ( $wave_labels as $w => $label ) {
+    $say( '      ' . str_pad( 'Gruppe ' . $label, 66 ) . str_pad( macoffice_audit_n( count( $wave_ids[ $w ] ) ), 7, ' ', STR_PAD_LEFT ) . '   ' . macoffice_audit_fmt( $sum_size( $wave_ids[ $w ] ) ) );
+}
+$say( '      Gruppe 1 ist die sicherste Auswahl: dieselbe Datei existiert als verwendete Kopie. Die Gleichheit wird nur über Name' );
+$say( '      und Dateigröße angenommen (der Dateiinhalt wird nicht verglichen). Gruppen 2 bis 4 vor dem Löschen einzeln ansehen.' );
 $say();
 
 $say( '4. DUPLIKATE (Verdacht nach Dateiname, auch verwendete)' );
@@ -602,12 +665,35 @@ $csv = $dir . "/kandidaten-{$stamp}.csv";
 $fh  = @fopen( $csv, 'w' );
 if ( $fh ) {
     fwrite( $fh, "\xEF\xBB\xBF" );
-    fputcsv( $fh, array( 'ID', 'Klasse', 'Eltern-ID', 'Eltern-Typ', 'Eltern-Status', 'Datei', 'MIME', 'Datum', 'Bytes (inkl. Vorschaubilder)', 'Dateiname mehrfach vorhanden' ), ';' );
-    foreach ( $candidates as $id ) {
+    fputcsv( $fh, array( 'ID', 'Klasse', 'Eltern-ID', 'Eltern-Typ', 'Eltern-Status', 'Datei', 'MIME', 'Datum', 'Bytes (inkl. Vorschaubilder)', 'Dateiname mehrfach vorhanden', 'Andere Kopie verwendet', 'Verwendete Kopie (ID)', 'Bytes Original', 'Gruppe' ), ';' );
+    // Sortiert nach Gruppe, darin die größten zuerst
+    $sorted = $candidates;
+    usort(
+        $sorted,
+        static function ( $a, $b ) use ( $cand_info, $att ): int {
+            return array( $cand_info[ $a ]['wave'], -$att[ $a ]['size'], $a ) <=> array( $cand_info[ $b ]['wave'], -$att[ $b ]['size'], $b );
+        }
+    );
+    foreach ( $sorted as $id ) {
         list( $class, $ptype, $pstatus ) = $class_of( $id );
         fputcsv(
             $fh,
-            array( $id, $class, $att[ $id ]['parent'] ?: '', $ptype, $pstatus, $att[ $id ]['file'], $att[ $id ]['mime'], $att[ $id ]['date'], $att[ $id ]['size'], $dup_group_size[ $id ] ?? 1 ),
+            array(
+                $id,
+                $class,
+                $att[ $id ]['parent'] ?: '',
+                $ptype,
+                $pstatus,
+                $att[ $id ]['file'],
+                $att[ $id ]['mime'],
+                $att[ $id ]['date'],
+                $att[ $id ]['size'],
+                $dup_group_size[ $id ] ?? 1,
+                $cand_info[ $id ]['used'],
+                $cand_info[ $id ]['copy'],
+                $att[ $id ]['osize'] ?: '',
+                $wave_labels[ $cand_info[ $id ]['wave'] ],
+            ),
             ';'
         );
     }

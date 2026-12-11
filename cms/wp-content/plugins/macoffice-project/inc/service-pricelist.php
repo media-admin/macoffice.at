@@ -408,7 +408,8 @@ function macoffice_sp_render( array $sel, string $base ): string {
     );
 
     // 1. Geräte-Art
-    echo $level( 'Geräte-Art', 'type', macoffice_sp_categories( 1 ), $cat, static fn( $id ) => $url( array( 'cat' => $id ), 'sp-2' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+    $categories1 = macoffice_sp_categories( 1 );
+    echo $level( 'Geräte-Art', 'type', $categories1, $cat, static fn( $id ) => $url( array( 'cat' => $id ), 'sp-2' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
     echo '<div id="sp-2"></div>';
 
@@ -455,15 +456,29 @@ function macoffice_sp_render( array $sel, string $base ): string {
             $device_name = (string) $model->name;
         }
     }
+    // Namen der gewählten Geräte-Art und Geräte-Kategorie (für das Anfrageformular)
+    $name_of = static function ( array $items, int $id ): string {
+        foreach ( $items as $item ) {
+            if ( (int) $item->id === $id ) {
+                return (string) $item->name;
+            }
+        }
+        return '';
+    };
+    $type_name     = $cat ? $name_of( $categories1, $cat ) : '';
+    $category_name = $cat2 ? $name_of( $categories2, $cat2 ) : '';
+
     $repair_label = '';
     if ( $selected ) {
         $selected_price = (float) $selected->preis;
         $repair_label   = sprintf( '%s – %s inkl. USt.', $selected->name, fmod( $selected_price, 1 ) ? '€ ' . number_format_i18n( $selected_price, 2 ) : '€ ' . number_format_i18n( $selected_price, 0 ) . ',-' );
     }
     printf(
-        '<div class="service-prices__summary" hidden data-device="%s" data-repair="%s"></div>',
+        '<div class="service-prices__summary" hidden data-device="%s" data-repair="%s" data-type="%s" data-category="%s"></div>',
         esc_attr( $device_name ),
-        esc_attr( $repair_label )
+        esc_attr( $repair_label ),
+        esc_attr( $type_name ),
+        esc_attr( $category_name )
     );
 
     if ( $selected ) {

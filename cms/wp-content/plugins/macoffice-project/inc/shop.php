@@ -197,8 +197,13 @@ function macoffice_single_sku(): void {
 /**
  * MwSt.-Hinweis: "inkl. 20 % MwSt." Der Satz kommt aus der Steuerklasse des Produkts (Basis-Steuersatz des Shops),
  * ohne hinterlegten Satz gilt der österreichische Normalsatz (Filter macoffice_default_vat_rate).
+ * Ist Germanized aktiv, gibt dieses Plugin den Hinweis selbst aus; dann bleibt unsere Ausgabe aus (kein Doppelhinweis).
  */
 function macoffice_single_tax_note(): void {
+    if ( function_exists( 'wc_gzd_get_product' ) || class_exists( 'WooCommerce_Germanized' ) ) {
+        return;
+    }
+
     global $product;
     if ( ! $product instanceof WC_Product || '' === (string) $product->get_price() || ! $product->is_taxable() ) {
         return;

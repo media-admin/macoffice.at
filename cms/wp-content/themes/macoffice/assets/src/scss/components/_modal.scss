@@ -259,6 +259,9 @@
     textarea {
       height: auto;
       min-height: 8rem;
+
+      // Mobil: Innenabstand oben und unten wie links und rechts
+      @include respond-below('md') { padding: $spacing-2; }
     }
 
     // Kontrollkästchen: 24px, eckig, feiner Rand, rotes Häkchen

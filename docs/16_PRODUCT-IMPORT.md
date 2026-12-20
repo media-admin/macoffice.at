@@ -68,6 +68,17 @@ Option `macoffice_pf_url` (https) setzen; Zugangsdaten optional als Konstanten `
 | Sofort starten | Backend-Button „Jetzt importieren“ (Web-Modus) bzw. `wp macoffice product-feed run --force` |
 | Log | `product-import.log` neben dem Ordner `cms`; Details je Lauf unter WP All Import > Verwalten |
 
+## Benachrichtigung bei Problemen (E-Mail)
+
+Bei Problemen geht eine E-Mail raus, damit niemand ins Backend schauen muss:
+
+- **Wann:** Datei wird nicht übernommen (z. B. Größenschutz, leere/defekte Datei), Import steht nicht auf „Datei“, Cron-Schlüssel fehlt, interner Aufruf scheitert, Import bleibt hängen, Aufgeben nach 3 Versuchen. Gilt im Web-Modus und im CLI-Modus.
+- **Nicht bei Aussetzern:** Derselbe Fehler muss mindestens 10 Minuten bestehen (Filter `macoffice_pf_notify_grace`), im CLI-Modus wird sofort gemeldet.
+- **Keine Flut:** Pro Fehler und Datei eine Mail, bei anhaltendem Problem nach 24 Stunden eine Erinnerung, insgesamt höchstens 3 (`macoffice_pf_notify_repeat`, `macoffice_pf_notify_max`). Ist das Problem behoben, wird der Merker gelöscht; ein neues Problem beginnt von vorn.
+- **Inhalt:** Fehlermeldung, was zu tun ist (je nach Fehlerbild), Stand der Datei, letzter erfolgreicher Import, Link zum Backend.
+- **Empfänger/Ein-Aus:** *Produkte > Artikel-Import > Benachrichtigung bei Problemen* (mehrere Adressen mit Komma; leer = Admin-E-Mail der Website), dort auch **Test-Mail senden**. Optionen `macoffice_pf_notify` und `macoffice_pf_notify_email`.
+- **Voraussetzung:** Die Website muss E-Mails versenden können (SMTP/FluentSMTP). Lokal sperrt ein mu-plugin den Mailversand.
+
 ## Fehlerbilder
 
 - *"Datei enthält nur … Zeilen"* → Export beim Kunden unvollständig; neu liefern lassen. Nur bei echter Verkleinerung `--force`.
@@ -79,4 +90,5 @@ Option `macoffice_pf_url` (https) setzen; Zugangsdaten optional als Konstanten `
 - Wo liegt der Feed bzw. wie liefert der Kunde ihn (SFTP/URL)? Davon hängt `--fetch` ab.
 - Beispieldatei `Internetartikel.xlsx` (Kopfzeile + einige Zeilen) zur Kontrolle der Bildspalten (`nochfeld1–5`).
 - Live-Hosting ist IONOS Shared Hosting: Web-Modus. Ob das Paket SSH/WP-CLI hat, ist nur für den CLI-Modus relevant.
+- Test-Mail im Backend senden und prüfen, ob sie ankommt (Spam-Ordner!).
 - Der Web-Modus ist nur mit Stubs getestet; erster echter Lauf auf Staging beobachten (Loopback-Aufruf `wp-load.php?import_key=…` muss auf dem Hosting erreichbar sein).

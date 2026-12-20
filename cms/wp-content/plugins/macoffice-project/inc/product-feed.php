@@ -474,6 +474,132 @@ function macoffice_pf_web_state(): array {
 
 function macoffice_pf_web_save( array $s ): void {
     update_option( 'macoffice_pf_web', $s, false );
+    // Jeder Fehler des Web-Modus läuft hier durch: bei anhaltendem Problem eine E-Mail senden, bei Behebung zurücksetzen.
+    macoffice_pf_notify_track( (string) ( $s['error'] ?? '' ), (int) apply_filters( 'macoffice_pf_notify_grace', 600 ) );
+}
+
+// ── Benachrichtigung bei Problemen ───────────────────────────────────────────
+//
+// Eine E-Mail gibt es nur, wenn derselbe Fehler (für dieselbe Datei) mindestens 10 Minuten besteht, damit kurze
+// Aussetzer nichts auslösen. Danach höchstens 3 Mails im Abstand von 24 Stunden, bis das Problem behoben ist.
+// Empfänger und Ein/Aus: Produkte > Artikel-Import. Ohne Eintrag geht die Mail an die Admin-E-Mail der Website.
+
+function macoffice_pf_notify_enabled(): bool {
+    return '0' !== (string) get_option( 'macoffice_pf_notify', '1' );
+}
+
+/** @return string[] */
+function macoffice_pf_notify_recipients(): array {
+    $list = array();
+    foreach ( explode( ',', (string) get_option( 'macoffice_pf_notify_email', '' ) ) as $mail ) {
+        $mail = sanitize_email( trim( $mail ) );
+        if ( $mail && is_email( $mail ) ) {
+            $list[] = $mail;
+        }
+    }
+    if ( ! $list ) {
+        $list[] = (string) get_option( 'admin_email' );
+    }
+    return array_values( array_unique( array_filter( (array) apply_filters( 'macoffice_pf_notify_recipients', $list ) ) ) );
+}
+
+/** Kurzer Hinweis, was zu tun ist (je nach Fehlerbild). */
+function macoffice_pf_notify_hint( string $error ): string {
+    if ( false !== strpos( $error, 'Artikelzeilen' ) && false !== strpos( $error, 'letzte Import' ) ) {
+        return 'Die Datei wurde NICHT importiert, weil sie viel weniger Artikel enthält als beim letzten Mal (der Import würde die fehlenden Artikel löschen). Bitte prüfen, ob der Export beim Kunden vollständig ist. Falls die kleinere Datei stimmt: im Backend unter Produkte > Artikel-Import dieselbe Datei hochladen und "Trotzdem übernehmen" ankreuzen. Ist sie unvollständig: neu exportieren lassen und ersetzen.';
+    }
+    if ( false !== strpos( $error, 'keine Artikelzeilen' ) || false !== strpos( $error, 'nicht lesbar' ) ) {
+        return 'Die Datei ist leer oder beschädigt. Bitte beim Kunden neu exportieren lassen und ersetzen.';
+    }
+    if ( false !== strpos( $error, 'umgestellt' ) ) {
+        return 'Im Backend unter Produkte > Artikel-Import auf "Import jetzt umstellen" klicken.';
+    }
+    if ( false !== strpos( $error, 'Cron-Schlüssel' ) ) {
+        return 'In WP All Import Pro unter Einstellungen einen Cron-Schlüssel speichern.';
+    }
+    if ( false !== strpos( $error, 'Interner Aufruf' ) ) {
+        return 'Der Server kann die eigene Adresse nicht aufrufen (wp-load.php). Bitte beim Hosting prüfen, ob Aufrufe der eigenen Domain (Loopback) erlaubt sind, und ob ein Passwortschutz/eine Firewall davor liegt.';
+    }
+    if ( false !== strpos( $error, 'hängen geblieben' ) || false !== strpos( $error, 'aufgegeben' ) ) {
+        return 'Der Import ist mehrfach ohne Fortschritt stehen geblieben. Im Backend unter Produkte > Artikel-Import "Jetzt importieren" versuchen; hilft das nicht, unter WP All Import > Verwalten das Protokoll des Imports ansehen.';
+    }
+    return 'Details stehen im Backend unter Produkte > Artikel-Import und im Protokoll von WP All Import (All Import > Verwalten).';
+}
+
+/** Mail versenden. @return bool true, wenn wp_mail() die Nachricht angenommen hat */
+function macoffice_pf_notify_send( string $error, bool $test = false ): bool {
+    $site = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
+    $file = macoffice_pf_file();
+    $last = macoffice_pf_last_run();
+
+    $subject = sprintf(
+        '[%s] Artikel-Import: %s',
+        $site,
+        $test ? 'Test-Benachrichtigung' : ( false !== strpos( $error, 'letzte Import' ) ? 'Datei wurde nicht übernommen' : 'Problem beim automatischen Import' )
+    );
+
+    $lines   = array( 'Guten Tag,', '' );
+    if ( $test ) {
+        $lines[] = 'das ist eine Test-Nachricht. Bei Problemen mit dem automatischen Artikel-Import auf ' . home_url( '/' ) . ' kommt eine Mail dieser Art:';
+        $lines[] = '';
+        $error   = 'Beispiel: Die Datei enthält nur 900 Artikelzeilen, der letzte Import hatte 2032.';
+    } else {
+        $lines[] = 'beim automatischen Artikel-Import auf ' . home_url( '/' ) . ' gibt es ein Problem:';
+    }
+    $lines[] = '';
+    $lines[] = $error;
+    $lines[] = '';
+    $lines[] = 'Was zu tun ist:';
+    $lines[] = macoffice_pf_notify_hint( $error );
+    $lines[] = '';
+    $lines[] = 'Artikeldatei: ' . ( is_file( $file ) ? sprintf( '%s, %s, Stand %s', basename( $file ), size_format( filesize( $file ) ), wp_date( 'd.m.Y, H:i', (int) filemtime( $file ) ) ) : 'keine Datei vorhanden' );
+    $lines[] = 'Letzter erfolgreicher Import: ' . ( $last ? sprintf( '%s (%d Artikelzeilen)', wp_date( 'd.m.Y, H:i', (int) $last['time'] ), (int) $last['rows'] ) : 'noch keiner' );
+    $lines[] = '';
+    $lines[] = 'Backend: ' . admin_url( 'edit.php?post_type=product&page=macoffice-product-feed' );
+    $lines[] = '';
+    $lines[] = '--';
+    $lines[] = 'Automatische Nachricht. Besteht das Problem weiter, kommt nach 24 Stunden eine Erinnerung (insgesamt höchstens 3 Mails). Empfänger ändern oder abschalten: Produkte > Artikel-Import.';
+
+    return (bool) wp_mail( macoffice_pf_notify_recipients(), $subject, implode( "\n", $lines ) );
+}
+
+/**
+ * Fehlerzustand verfolgen. $error leer = alles in Ordnung (Merker löschen).
+ *
+ * @param int $grace Sekunden, die derselbe Fehler bestehen muss, bevor die erste Mail geht
+ */
+function macoffice_pf_notify_track( string $error, int $grace = 600 ): void {
+    $n = get_option( 'macoffice_pf_notified' );
+    if ( '' === $error ) {
+        if ( false !== $n ) {
+            delete_option( 'macoffice_pf_notified' );
+        }
+        return;
+    }
+    if ( ! macoffice_pf_notify_enabled() ) {
+        return;
+    }
+
+    $file = macoffice_pf_file();
+    clearstatcache( true, $file );
+    $key = md5( $error . '|' . ( is_file( $file ) ? filesize( $file ) . '-' . filemtime( $file ) : '' ) );
+    $now = time();
+    if ( ! is_array( $n ) || ( $n['key'] ?? '' ) !== $key ) {
+        $n = array( 'key' => $key, 'seen' => $now, 'sent' => 0, 'count' => 0 );
+    }
+
+    $repeat = (int) apply_filters( 'macoffice_pf_notify_repeat', DAY_IN_SECONDS );
+    $max    = (int) apply_filters( 'macoffice_pf_notify_max', 3 );
+    if ( 0 === (int) $n['count'] ) {
+        $due = ( $now - (int) $n['seen'] ) >= $grace;
+    } else {
+        $due = $repeat > 0 && (int) $n['count'] < $max && ( $now - (int) $n['sent'] ) >= $repeat;
+    }
+    if ( $due && macoffice_pf_notify_send( $error ) ) {
+        $n['sent'] = $now;
+        ++$n['count'];
+    }
+    update_option( 'macoffice_pf_notified', $n, false );
 }
 
 /** WP All Import per eigener Cron-URL ansprechen (eigener Seitenaufruf = eigenes Zeitlimit). */
@@ -610,7 +736,9 @@ function macoffice_pf_web_step( bool $force = false ): bool {
             return false;
         }
         if ( ! $force && (int) ( $web['attempts'][ $sha ] ?? 0 ) >= 3 ) {
-            macoffice_pf_web_save( $web ); // aufgegeben, bis eine neue Datei kommt oder "Jetzt importieren" gedrückt wird
+            // aufgegeben, bis eine neue Datei kommt oder "Jetzt importieren" gedrückt wird (und jetzt auch sichtbar/gemeldet)
+            $web['error'] = 'Der Import dieser Datei wurde nach 3 erfolglosen Versuchen aufgegeben (zuletzt ohne Fortschritt hängen geblieben). Es wird erst wieder gestartet, wenn eine neue Datei kommt oder im Backend "Jetzt importieren" gedrückt wird.';
+            macoffice_pf_web_save( $web );
             return false;
         }
         clearstatcache( true, $file );
@@ -708,6 +836,13 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
             );
             if ( ! empty( $r['reset'] ) ) {
                 WP_CLI::warning( 'Hängender früherer Lauf wurde zurückgesetzt.' );
+            }
+            if ( empty( $assoc['dry-run'] ) ) {
+                if ( 'error' === $r['status'] ) {
+                    macoffice_pf_notify_track( (string) $r['message'], 0 ); // Cron läuft alle 10 Min.: sofort melden, Wiederholung wie oben begrenzt
+                } elseif ( in_array( $r['status'], array( 'ok', 'skipped-unchanged' ), true ) ) {
+                    macoffice_pf_notify_track( '' );
+                }
             }
             if ( 'error' === $r['status'] ) {
                 WP_CLI::error( $r['message'] );
@@ -821,6 +956,41 @@ if ( is_admin() ) {
             macoffice_pf_flash( 'error', $r->get_error_message() );
         }
         macoffice_pf_flash( 'success', $r['applied'] ? 'Import umgestellt. Der erste automatische Lauf verarbeitet alle Artikel noch einmal, danach nur noch Änderungen.' : 'Der Import ist bereits eingerichtet.' );
+    } );
+
+    add_action( 'admin_post_macoffice_pf_notify_save', static function (): void {
+        if ( ! current_user_can( macoffice_pf_capability() ) ) {
+            wp_die( esc_html__( 'Keine Berechtigung.', 'macoffice' ), '', array( 'response' => 403 ) );
+        }
+        check_admin_referer( 'macoffice_pf_notify_save' );
+        $raw  = sanitize_text_field( wp_unslash( (string) ( $_POST['notify_email'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+        $good = array();
+        $bad  = array();
+        foreach ( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) as $mail ) {
+            if ( is_email( $mail ) ) {
+                $good[] = $mail;
+            } else {
+                $bad[] = $mail;
+            }
+        }
+        if ( $bad ) {
+            macoffice_pf_flash( 'error', 'Ungültige E-Mail-Adresse: ' . implode( ', ', $bad ) . '. Nichts gespeichert.' );
+        }
+        update_option( 'macoffice_pf_notify_email', implode( ', ', $good ), false );
+        update_option( 'macoffice_pf_notify', ! empty( $_POST['notify_on'] ) ? '1' : '0', false ); // phpcs:ignore WordPress.Security.NonceVerification
+        macoffice_pf_flash( 'success', 'Einstellungen zur Benachrichtigung gespeichert.' );
+    } );
+
+    add_action( 'admin_post_macoffice_pf_notify_test', static function (): void {
+        if ( ! current_user_can( macoffice_pf_capability() ) ) {
+            wp_die( esc_html__( 'Keine Berechtigung.', 'macoffice' ), '', array( 'response' => 403 ) );
+        }
+        check_admin_referer( 'macoffice_pf_notify_test' );
+        $to = implode( ', ', macoffice_pf_notify_recipients() );
+        if ( macoffice_pf_notify_send( '', true ) ) {
+            macoffice_pf_flash( 'success', 'Test-Mail an ' . $to . ' versendet. Bitte auch den Spam-Ordner prüfen.' );
+        }
+        macoffice_pf_flash( 'error', 'Die Test-Mail konnte nicht versendet werden (wp_mail meldet einen Fehler). Bitte die Mail-Einstellungen der Website (SMTP) prüfen.' );
     } );
 
     add_action( 'admin_post_macoffice_pf_runnow', static function (): void {
@@ -943,6 +1113,25 @@ if ( is_admin() ) {
                     <span class="description"><?php esc_html_e( 'Startet den Import sofort im Hintergrund, auch wenn sich die Datei nicht geändert hat.', 'macoffice' ); ?></span>
                 </form>
             <?php endif; ?>
+
+            <h2 style="margin-top:2em"><?php esc_html_e( 'Benachrichtigung bei Problemen', 'macoffice' ); ?></h2>
+            <p><?php esc_html_e( 'Eine E-Mail geht raus, wenn eine Datei nicht übernommen wird (z. B. zu wenige Artikel) oder der Import hängen bleibt. Kurze Aussetzer lösen nichts aus; bei anhaltendem Problem gibt es nach 24 Stunden höchstens zwei Erinnerungen.', 'macoffice' ); ?></p>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+                <input type="hidden" name="action" value="macoffice_pf_notify_save">
+                <?php wp_nonce_field( 'macoffice_pf_notify_save' ); ?>
+                <p><label><input type="checkbox" name="notify_on" value="1" <?php checked( macoffice_pf_notify_enabled() ); ?>> <?php esc_html_e( 'Benachrichtigung aktiv', 'macoffice' ); ?></label></p>
+                <p>
+                    <label for="macoffice-pf-notify-email"><?php esc_html_e( 'Empfänger (mehrere mit Komma trennen):', 'macoffice' ); ?></label><br>
+                    <input type="text" id="macoffice-pf-notify-email" name="notify_email" class="regular-text" value="<?php echo esc_attr( (string) get_option( 'macoffice_pf_notify_email', '' ) ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>">
+                    <span class="description"><?php esc_html_e( 'Leer = Admin-E-Mail der Website.', 'macoffice' ); ?></span>
+                </p>
+                <?php submit_button( __( 'Speichern', 'macoffice' ), 'secondary', 'submit', false ); ?>
+            </form>
+            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:.5em">
+                <input type="hidden" name="action" value="macoffice_pf_notify_test">
+                <?php wp_nonce_field( 'macoffice_pf_notify_test' ); ?>
+                <?php submit_button( __( 'Test-Mail senden', 'macoffice' ), 'link', 'submit', false ); ?>
+            </form>
 
             <h2 style="margin-top:2em"><?php esc_html_e( 'Neue Artikeldatei hochladen', 'macoffice' ); ?></h2>
             <p><?php esc_html_e( 'Der Import läuft danach von selbst im Hintergrund – dieses Fenster muss nicht offen bleiben. Der Beginn kann bis zu 5 Minuten dauern.', 'macoffice' ); ?></p>

@@ -3,6 +3,119 @@
     "title": "Startseite",
     "fields": [
         {
+            "key": "field_fp_sections",
+            "label": "Reihenfolge der Bereiche",
+            "name": "fp_sections",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "Zeilen mit der Maus an der Nummer ziehen, um die Bereiche zu verschieben. Die Hintergründe wechseln sich automatisch ab.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "table",
+            "min": 7,
+            "max": 7,
+            "button_label": "Bereich hinzufügen",
+            "collapsed": "",
+            "sub_fields": [
+                {
+                    "key": "field_fp_sections_block",
+                    "label": "Bereich",
+                    "name": "block",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "tips": "Quick Tipps",
+                        "news": "Neuheiten",
+                        "featured": "Lieblingsprodukte",
+                        "categories": "Produktfamilien",
+                        "services": "Leistungen",
+                        "faq": "FAQ",
+                        "about": "Über uns"
+                    },
+                    "default_value": "",
+                    "return_format": "value",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "ui": 0,
+                    "ajax": 0,
+                    "placeholder": ""
+                },
+                {
+                    "key": "field_fp_sections_visible",
+                    "label": "Anzeigen",
+                    "name": "visible",
+                    "aria-label": "",
+                    "type": "true_false",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": 1,
+                    "message": "",
+                    "ui": 1,
+                    "ui_on_text": "",
+                    "ui_off_text": ""
+                }
+            ]
+        },
+        {
+            "key": "field_fp_tips_title",
+            "label": "Quick Tipps: Überschrift",
+            "name": "fp_tips_title",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Quick Tipps",
+            "maxlength": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_fp_tips_intro",
+            "label": "Quick Tipps: Einleitung",
+            "name": "fp_tips_intro",
+            "aria-label": "",
+            "type": "wysiwyg",
+            "instructions": "Optional. Die Karten kommen aus den Beiträgen der Kategorie „quick-tipps“.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "tabs": "all",
+            "toolbar": "basic",
+            "media_upload": 0,
+            "delay": 0
+        },
+        {
             "key": "field_fp_news_title",
             "label": "Neuheiten: Überschrift",
             "name": "fp_news_title",
@@ -357,5 +470,5 @@
     "description": "Texte und Einstellungen der Startseite. Karten, Kategorien und FAQ kommen aus den jeweiligen Inhalten.",
     "show_in_rest": false,
     "display_title": "",
-    "modified": 1795000000
+    "modified": 1797937000
 }

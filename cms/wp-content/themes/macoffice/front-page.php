@@ -3,7 +3,7 @@
  * Startseite
  *
  * Texte, Überschriften und Leistungs-Karten: ACF-Gruppe „Startseite“ (Plugin macoffice-project).
- * Karten aus Inhalten: Beiträge der Kategorien „neuheiten“ und „lieblingsprodukte“,
+ * Karten aus Inhalten: Beiträge der Kategorien „quick-tipps“, „neuheiten“ und „lieblingsprodukte“,
  * Shop-Kategorien (oberste Ebene) und der Beitragstyp FAQ.
  *
  * @package Macoffice
@@ -29,41 +29,82 @@ $field = static function ( string $name, $default = '' ) use ( $macoffice_fp_id 
     <h1 class="sr-only"><?php echo esc_html( get_bloginfo( 'name' ) ); ?></h1>
 
     <?php
-    get_template_part( 'template-parts/home/post-cards', null, array(
-        'id'       => 'news',
-        'category' => 'neuheiten',
-        'variant'  => 'slider',
-        'title'    => $field( 'fp_news_title', 'Neuheiten, die faszinieren' ),
-        'intro'    => $field( 'fp_news_intro' ),
-    ) );
+    // Die Bereiche der Startseite in Standard-Reihenfolge: Kennung => [ Template, Argumente ].
+    // Reihenfolge und Sichtbarkeit sind im Backend einstellbar (Feld „Reihenfolge der Bereiche“).
+    $sections = array(
+        'tips'       => array( 'post-cards', array(
+            'id'       => 'tips',
+            'category' => 'quick-tipps',
+            'variant'  => 'slider',
+            'title'    => $field( 'fp_tips_title', 'Quick Tipps' ),
+            'intro'    => $field( 'fp_tips_intro' ),
+        ) ),
+        'news'       => array( 'post-cards', array(
+            'id'       => 'news',
+            'category' => 'neuheiten',
+            'variant'  => 'grid',
+            'title'    => $field( 'fp_news_title', 'Neuheiten, die faszinieren' ),
+            'intro'    => $field( 'fp_news_intro' ),
+        ) ),
+        'featured'   => array( 'post-cards', array(
+            'id'       => 'featured',
+            'category' => 'lieblingsprodukte',
+            'variant'  => 'grid',
+            'title'    => $field( 'fp_featured_title', 'Lieblingsprodukte, die Freude bereiten' ),
+            'intro'    => $field( 'fp_featured_intro' ),
+        ) ),
+        'categories' => array( 'product-categories', array(
+            'title' => $field( 'fp_categories_title', 'Produktfamilien' ),
+        ) ),
+        'services'   => array( 'services', array(
+            'title' => $field( 'fp_services_title', 'Leistungen' ),
+            'intro' => $field( 'fp_services_intro' ),
+            'items' => $field( 'fp_services', array() ),
+        ) ),
+        'faq'        => array( 'faq', array(
+            'title' => $field( 'fp_faq_title', 'Fragen & Antworten' ),
+            'intro' => $field( 'fp_faq_intro' ),
+        ) ),
+        'about'      => array( 'about', array(
+            'title' => $field( 'fp_about_title', 'Über uns' ),
+            'text'  => $field( 'fp_about_text' ),
+        ) ),
+    );
 
-    get_template_part( 'template-parts/home/post-cards', null, array(
-        'id'       => 'featured',
-        'category' => 'lieblingsprodukte',
-        'variant'  => 'grid',
-        'title'    => $field( 'fp_featured_title', 'Lieblingsprodukte, die Freude bereiten' ),
-        'intro'    => $field( 'fp_featured_intro' ),
-    ) );
+    // Gespeicherte Reihenfolge: doppelte oder unbekannte Zeilen zählen nicht, fehlende Bereiche
+    // hängen hinten an (so verschwindet nichts versehentlich).
+    $order = array();
+    foreach ( (array) $field( 'fp_sections', array() ) as $row ) {
+        $key = $row['block'] ?? '';
+        if ( isset( $sections[ $key ] ) && ! isset( $order[ $key ] ) ) {
+            $order[ $key ] = ! empty( $row['visible'] );
+        }
+    }
+    $order += array_fill_keys( array_keys( $sections ), true );
 
-    get_template_part( 'template-parts/home/product-categories', null, array(
-        'title' => $field( 'fp_categories_title', 'Produktfamilien' ),
-    ) );
+    // Hintergründe wechseln sich nach der tatsächlichen Position ab; leere Bereiche zählen nicht mit.
+    // „Leistungen“ ist immer dunkel, danach geht es hell weiter.
+    $previous_alt = false;
+    foreach ( array_keys( array_filter( $order ) ) as $key ) {
+        ob_start();
+        get_template_part( 'template-parts/home/' . $sections[ $key ][0], null, $sections[ $key ][1] );
+        $html = ob_get_clean();
 
-    get_template_part( 'template-parts/home/services', null, array(
-        'title' => $field( 'fp_services_title', 'Leistungen' ),
-        'intro' => $field( 'fp_services_intro' ),
-        'items' => $field( 'fp_services', array() ),
-    ) );
+        if ( '' === trim( $html ) ) {
+            continue;
+        }
 
-    get_template_part( 'template-parts/home/faq', null, array(
-        'title' => $field( 'fp_faq_title', 'Fragen & Antworten' ),
-        'intro' => $field( 'fp_faq_intro' ),
-    ) );
+        if ( 'services' === $key ) {
+            $previous_alt = true;
+        } else {
+            $previous_alt = ! $previous_alt;
+            if ( $previous_alt ) {
+                $html = preg_replace( '/class="home-section /', 'class="home-section home-section--alt ', $html, 1 );
+            }
+        }
 
-    get_template_part( 'template-parts/home/about', null, array(
-        'title' => $field( 'fp_about_title', 'Über uns' ),
-        'text'  => $field( 'fp_about_text' ),
-    ) );
+        echo $html; // Ausgabe der Template-Parts, dort bereits escaped
+    }
     ?>
 
 </main>

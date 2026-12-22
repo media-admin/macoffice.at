@@ -45,3 +45,17 @@ add_filter('acf/load_value/name=search_nav_display', function () {
 add_filter('media_lab_hero_use_featured_image', function ($use, $post_id) {
     return 'post' === get_post_type($post_id) ? false : $use;
 }, 10, 2);
+
+/**
+ * Startseite: Die Liste „Reihenfolge der Bereiche“ ist schon vor dem ersten Speichern
+ * mit der Standard-Reihenfolge gefüllt.
+ */
+add_filter('acf/load_value/name=fp_sections', function ($value) {
+    if (!empty($value)) {
+        return $value;
+    }
+
+    return array_map(static function (string $block): array {
+        return array('field_fp_sections_block' => $block, 'field_fp_sections_visible' => 1);
+    }, array('tips', 'news', 'featured', 'categories', 'services', 'faq', 'about'));
+});

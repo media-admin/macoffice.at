@@ -23,9 +23,8 @@ $home-text-width: 100%; // wie die Live-Seite: volle Containerbreite (zum Begren
   padding-bottom: calc(var(--space-section) / 2);
   min-width: 0;
 
-  // Abwechselnde Hintergründe: Neuheiten hell, Lieblingsprodukte abgesetzt usw.
-  &--featured,
-  &--about {
+  // Abwechselnde Hintergründe: front-page.php vergibt --alt nach der Position des Bereichs
+  &--alt {
     background: var(--color-subtle-bg);
   }
 

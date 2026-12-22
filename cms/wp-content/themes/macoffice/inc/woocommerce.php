@@ -76,6 +76,33 @@ function macoffice_wc_breadcrumb() {
 add_action('woocommerce_before_main_content', 'macoffice_wc_breadcrumb', 5);
 
 /**
+ * "Produkte" nach "Startseite" auf Produkt-, Kategorie- und Schlagwortseiten. WooCommerce ergänzt die Shop-Seite nur,
+ * wenn die Permalink-Basis der Produkte ihren Slug enthält, und das hängt von den Einstellungen der Installation ab.
+ */
+add_filter( 'woocommerce_get_breadcrumb', function ( $crumbs ) {
+    if ( ! is_product() && ! is_product_category() && ! is_product_tag() ) {
+        return $crumbs;
+    }
+
+    $page    = get_page_by_path( 'produkte' );
+    $page_id = $page ? $page->ID : wc_get_page_id( 'shop' );
+    if ( $page_id <= 0 ) {
+        return $crumbs;
+    }
+
+    $title = get_the_title( $page_id );
+    $url   = get_permalink( $page_id );
+    foreach ( $crumbs as $crumb ) {
+        if ( ( $crumb[0] ?? '' ) === $title || untrailingslashit( $crumb[1] ?? '' ) === untrailingslashit( $url ) ) {
+            return $crumbs;
+        }
+    }
+
+    array_splice( $crumbs, 1, 0, array( array( $title, $url ) ) );
+    return $crumbs;
+} );
+
+/**
  * Unterkategorien auf Kategorieseiten (wie auf der bisherigen Seite): Kacheln mit den direkten Unterkategorien
  * über Ergebnisanzahl, Sortierung und Produktliste. Die Produkte der Unterkategorien stehen weiterhin in der Liste
  * (WooCommerce schließt sie in die Abfrage ein). Nur auf der ersten Seite der Liste.

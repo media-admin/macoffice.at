@@ -76,6 +76,8 @@ $layout_class = 'archive-layout search-layout container' . ( $filter_bar !== '' 
 
         <h1 class="archive-header__title">
             <?php if ( $search_query ) : ?>
+                <?php /* Ein gemeinsames Element, damit der Flex-Titel (Linie dahinter) Text und Begriff nicht als Spalten nebeneinander stellt */ ?>
+                <span class="archive-header__text">
                 <?php
                 // Die Anführungszeichen gehören zum Suchbegriff: so bleibt „Begriff“ beim Umbruch zusammen (mobil eigene Zeile)
                 $title_format = esc_html( $t( 'serp_title', __( 'Suchergebnisse für: „%s“', 'macoffice' ) ) );
@@ -89,6 +91,7 @@ $layout_class = 'archive-layout search-layout container' . ( $filter_bar !== '' 
                     printf( $title_format, '<span class="archive-header__term">' . esc_html( $search_query ) . '</span>' );
                 }
                 ?>
+                </span>
             <?php else : ?>
                 <?php esc_html_e( 'Suchergebnisse', 'macoffice' ); ?>
             <?php endif; ?>

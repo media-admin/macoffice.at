@@ -39,5 +39,17 @@ WP_CLI::log( 'Merkzettel (Wunschliste):' );
 $set( 'mlw_wishlist_label', 'Merkzettel' );
 $set( 'mlw_add_button_label', 'Auf den Merkzettel' );
 $set( 'mlw_remove_button_label', 'Vom Merkzettel entfernen' );
+$set( 'mlw_wishlist_share_enabled', 0 );   // keine Teilen-Leiste auf dem Merkzettel
+
+WP_CLI::log( 'Merkzettel im Hauptmenü (Text mit Anzahl der Positionen):' );
+$wishlist_page = get_page_by_path( 'merkzettel' );
+if ( $wishlist_page ) {
+    $set( 'mlw_nav_icon_enabled', true );
+    $set( 'mlw_nav_style', 'text' );
+    $set( 'mlw_nav_icon_show_count', true );
+    $set( 'mlw_nav_wishlist_page', (int) $wishlist_page->ID );
+} else {
+    WP_CLI::warning( '  Seite „merkzettel“ nicht gefunden, Menü-Einstellungen übersprungen.' );
+}
 
 WP_CLI::success( 'Shop-Einstellungen gesetzt.' );

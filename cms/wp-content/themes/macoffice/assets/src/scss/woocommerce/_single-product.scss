@@ -97,6 +97,10 @@ $ml-star-size:  16px;
     // Preis mit MwSt.-Hinweis darunter
     .entry-summary .price { margin-bottom: $spacing-1; }
 
+    // Summenzeile „Gesamt (x Stück)“ des Plugins erst ab 2 Stück (components/quantity-total.js). Bei 1 Stück folgt unter
+    // dem Preis wie auf der bisherigen Seite direkt der MwSt.-Hinweis.
+    .summary:not(.has-multiple-qty) .mlw-price-total { display: none; }
+
     .price-tax-note {
         margin:    0 0 $spacing-2;
         font-size: var(--text-sm);

@@ -30,6 +30,7 @@ import BackToTop     from './components/back-to-top';
 import ScrollProgress from './components/scroll-progress';
 import Notifications from './components/notifications';
 import initTopHeader from './components/top-header';
+import initQuantityTotalToggle from './components/quantity-total';
 import initOpeningHours from './components/opening-hours';
 
 // ─── Helfer ──────────────────────────────────────────────────────────────────
@@ -56,6 +57,7 @@ const initApp = async () => {
   safeInit('Notifications', () => new Notifications());
   safeInit('TopHeader',     () => initTopHeader());
   safeInit('OpeningHours',  () => initOpeningHours());
+  safeInit('QuantityTotal', () => initQuantityTotalToggle());
 
   // Nur initialisieren wenn PHP-Element im DOM (ACF-gesteuert)
   if (has('.back-to-top'))     safeInit('BackToTop',      () => new BackToTop());
@@ -139,9 +141,14 @@ const initApp = async () => {
       safeInit('FaqAccordion', () => new FaqAccordion());
   }
 
-  if (has('.service-prices[data-endpoint]')) {
+  if (has('.service-prices[data-endpoint]:not([data-calculator])')) {
     const { default: ServicePrices } = await import('./components/service-prices');
     safeInit('ServicePrices', () => new ServicePrices());
+  }
+
+  if (has('.service-prices[data-calculator="applecare"]')) {
+    const { default: ApplecarePrices } = await import('./components/applecare-prices');
+    safeInit('ApplecarePrices', () => new ApplecarePrices());
   }
 
   if (has('.video-player, [data-video]')) {

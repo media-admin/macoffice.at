@@ -1075,7 +1075,9 @@
 		pointer-events: auto;
 	}
 
-	.wc-filter-group:last-child & {
+	// Letzte Gruppe rechtsbündig öffnen, außer sie ist zugleich die erste (z. B. nur „Preis“):
+	// dann steht sie links, und das Menü liefe links aus dem Bildschirm.
+	.wc-filter-group:last-child:not(:first-child) & {
 		left: auto;
 		right: 0;
 	}

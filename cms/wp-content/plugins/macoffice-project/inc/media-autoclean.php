@@ -860,6 +860,8 @@ function macoffice_mac_render_page(): void {
                 </tbody>
             </table>
         <?php endif; ?>
+
+        <?php do_action( 'macoffice_mac_page_extra' ); ?>
     </div>
     <?php
 }

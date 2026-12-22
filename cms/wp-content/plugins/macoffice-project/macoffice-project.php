@@ -65,6 +65,8 @@ function macoffice_project_init() {
     require_once MACOFFICE_PROJECT_PATH . 'inc/product-feed.php';
     // Mediathek nach dem Import aufräumen (Papierkorb statt Löschen; nur mit Schalter in der wp-config.php aktiv).
     require_once MACOFFICE_PROJECT_PATH . 'inc/media-autoclean.php';
+    // Tote Bild-Zuordnungen von WP All Import im Backend bereinigen (Bereich auf der Seite Medien-Aufräumen).
+    require_once MACOFFICE_PROJECT_PATH . 'inc/pmxi-images-cleanup.php';
 }
 add_action('plugins_loaded', 'macoffice_project_init', 10);
 

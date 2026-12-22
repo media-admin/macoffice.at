@@ -16,8 +16,14 @@ const LOADING_DELAY = 200; // ms, erst dann Ladehinweis (schnelle Antworten flac
 const LEAVE_MS = 220;
 
 export default class ServicePrices {
+  // Von ApplecarePrices überschrieben (gleiche Bedienung, andere Daten)
+  get selector() { return '.service-prices[data-endpoint]:not([data-calculator])'; }
+  get params() { return PARAMS; }
+  get action() { return 'macoffice_sp'; }
+  get valuePattern() { return /^\d+$/; }
+
   constructor() {
-    this.root = document.querySelector('.service-prices[data-endpoint]');
+    this.root = document.querySelector(this.selector);
     if (!this.root) return;
 
     this.body = this.root.querySelector('.service-prices__body');
@@ -25,10 +31,14 @@ export default class ServicePrices {
     this.base = this.root.dataset.base || window.location.href.split('?')[0];
     this.requests = new Map(); // Abfrage -> Promise<html>
     this.current = 0; // laufende Ladung (nur die letzte zählt)
+    this.shown = this.queryFrom(window.location.href).toString(); // angezeigte Auswahl
 
     this.root.addEventListener('click', (e) => this.onClick(e));
     ['pointerenter', 'focusin'].forEach((type) => this.root.addEventListener(type, (e) => this.onHover(e), true));
-    window.addEventListener('popstate', () => this.load(window.location.href, { push: false }));
+    // Zurück/Vor: nur reagieren, wenn sich die eigene Auswahl geändert hat (zweiter Rechner auf derselben Seite)
+    window.addEventListener('popstate', () => {
+      if (this.queryFrom(window.location.href).toString() !== this.shown) this.load(window.location.href, { push: false });
+    });
 
     // Formular nach dem Absenden (Contact Form 7 leert die Felder) erneut befüllen
     ['wpcf7mailsent', 'wpcf7submit', 'wpcf7reset'].forEach((type) =>
@@ -72,9 +82,9 @@ export default class ServicePrices {
   queryFrom(href) {
     const url = new URL(href, window.location.href);
     const query = new URLSearchParams();
-    PARAMS.forEach((key) => {
+    this.params.forEach((key) => {
       const value = url.searchParams.get(key);
-      if (value && /^\d+$/.test(value)) query.set(key, value);
+      if (value && this.valuePattern.test(value)) query.set(key, value);
     });
     return query;
   }
@@ -82,7 +92,7 @@ export default class ServicePrices {
   fetchHtml(query) {
     const key = query.toString();
     if (!this.requests.has(key)) {
-      const request = new URLSearchParams({ action: 'macoffice_sp', base: this.base });
+      const request = new URLSearchParams({ action: this.action, base: this.base });
       query.forEach((value, name) => request.set(name, value));
 
       const promise = fetch(`${this.endpoint}?${request.toString()}`, {
@@ -120,9 +130,14 @@ export default class ServicePrices {
       if (ticket !== this.current) return; // inzwischen wurde etwas anderes gewählt
 
       this.reconcile(html);
+      this.shown = queryString;
 
       if (push) {
-        const target = window.location.pathname + (queryString ? `?${queryString}` : '');
+        // Nur die eigenen Parameter ersetzen, die des anderen Rechners bleiben in der Adresse
+        const url = new URL(window.location.href);
+        this.params.forEach((key) => url.searchParams.delete(key));
+        query.forEach((value, name) => url.searchParams.set(name, value));
+        const target = url.pathname + url.search;
         if (target !== window.location.pathname + window.location.search) {
           window.history.pushState({ servicePrices: true }, '', target);
         }
@@ -133,7 +148,7 @@ export default class ServicePrices {
     } catch (err) {
       if (ticket !== this.current) return;
       // Notlösung: normale Navigation, der Rechner funktioniert auch so
-      console.error('[ServicePrices]', err);
+      console.error(`[${this.action}]`, err);
       window.location.href = href;
     } finally {
       window.clearTimeout(timer);

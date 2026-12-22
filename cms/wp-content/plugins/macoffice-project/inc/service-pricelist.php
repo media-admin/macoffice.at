@@ -456,7 +456,7 @@ function macoffice_sp_render( array $sel, string $base ): string {
             $device_name = (string) $model->name;
         }
     }
-    // Namen der gewählten Geräte-Art und Geräte-Kategorie (für das Anfrageformular)
+    // Namen der gewählten Geräte-Art, -Kategorie und -Unterkategorie (für das Anfrageformular)
     $name_of = static function ( array $items, int $id ): string {
         foreach ( $items as $item ) {
             if ( (int) $item->id === $id ) {
@@ -467,17 +467,28 @@ function macoffice_sp_render( array $sel, string $base ): string {
     };
     $type_name     = $cat ? $name_of( $categories1, $cat ) : '';
     $category_name = $cat2 ? $name_of( $categories2, $cat2 ) : '';
+    $subcategory   = $cat3 ? $name_of( $categories3, $cat3 ) : '';
 
-    // Feld "Gerät" im Anfrageformular: Geräte-Art, Geräte-Kategorie, Modell (z. B. "Mac MacBook Pro [Modell]").
+    // Feld "Gerät" im Anfrageformular: Geräte-Art, Kategorie, ggf. Unterkategorie, Modell (z. B. "Mac MacBook Pro [Modell]").
     // Beginnt der folgende Name schon mit dem vorherigen Teil (ganzes Wort), wird er nicht doppelt geschrieben.
+    // Nennt das Modell die Unterkategorie nicht selbst, steht es nach einem Gedankenstrich dahinter
+    // (z. B. "Mac iMac 24-inch – iMac M4").
     if ( '' !== $device_name ) {
-        $form_device = $device_name;
-        foreach ( array_reverse( array_filter( array( $type_name, $category_name ) ) ) as $prefix ) {
-            if ( ! preg_match( '/^' . preg_quote( $prefix, '/' ) . '(\s|$)/iu', $form_device ) ) {
-                $form_device = $prefix . ' ' . $form_device;
+        $starts_with = static fn( string $text, string $part ): bool => (bool) preg_match( '/^' . preg_quote( $part, '/' ) . '(\s|$)/iu', $text );
+        $join        = static function ( string $last, array $before ) use ( $starts_with ): string {
+            foreach ( array_reverse( array_filter( $before ) ) as $prefix ) {
+                if ( ! $starts_with( $last, $prefix ) ) {
+                    $last = $prefix . ' ' . $last;
+                }
             }
+            return $last;
+        };
+
+        if ( '' !== $subcategory && ! $starts_with( $device_name, $subcategory ) ) {
+            $device_name = $join( $subcategory, array( $type_name, $category_name ) ) . ' – ' . $device_name;
+        } else {
+            $device_name = $join( $device_name, array( $type_name, $category_name ) );
         }
-        $device_name = $form_device;
     }
 
     $repair_label = '';

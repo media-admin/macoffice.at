@@ -504,3 +504,43 @@ body.popup-open { overflow: hidden; }
     padding: $container-padding;
   }
 }
+
+// ─── macoffice: Popup im Look der Seite ───────────────────────
+// Karte wie die übrigen Inhalte mit roter Marken-Linie. Der Typ (Info, Warnung …)
+// färbt nur noch das Symbol, nicht mehr die ganze Fläche.
+
+body .notification-popup__overlay .notification-popup {
+    max-width:  35rem;
+    padding:    $spacing-6 $spacing-4 $spacing-5;
+    background: var(--color-card-bg);
+    color:      var(--color-text);
+    border:     1px solid var(--color-border);
+    border-top: 3px solid var(--color-primary);
+    text-align: center;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+
+    .notification-popup__title {
+        margin: 0 0 $spacing-2;
+        color:  var(--color-text);
+    }
+
+    .notification-popup__close {
+        display:         inline-flex;
+        align-items:     center;
+        justify-content: center;
+        width:           36px;
+        height:          36px;
+        padding:         0;
+        border:          1px solid currentColor;
+        border-radius:   $radius-full;
+
+        &:hover,
+        &:focus-visible { color: var(--color-primary-text); }
+    }
+
+    .wp-block-buttons { justify-content: center; }
+
+    .wp-block-button__link,
+    .wp-element-button { border-radius: $radius-2xl; }
+}

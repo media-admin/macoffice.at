@@ -50,7 +50,7 @@ export default class Notifications {
         const key = `popup_dismissed_${n.id}`;
         if (localStorage.getItem(key)) return; // bereits weggeklickt
         const delay = (n.delay || 3) * 1000;
-        setTimeout(() => this.showPopup(n), delay);
+        setTimeout(() => this.afterCookieChoice(() => this.showPopup(n)), delay);
       });
     }
 
@@ -61,6 +61,18 @@ export default class Notifications {
         setTimeout(() => this.showToast(n.message, n.type, 6000, n.title, n.id), i * 800);
       });
     }
+  }
+
+  // Popups erst nach der Cookie-Auswahl zeigen, damit sie nicht über dem Banner liegen.
+  // Ohne Cookie-Banner oder mit bereits gespeicherter Auswahl sofort.
+  afterCookieChoice(callback) {
+    const consent = window.CookieConsent;
+    if (!consent || consent.consent) {
+      callback();
+      return;
+    }
+    // Kurz warten, bis Banner bzw. Einstellungs-Fenster ausgeblendet sind
+    document.addEventListener('cookies:changed', () => setTimeout(callback, 600), { once: true });
   }
 
   // ─── Dismiss ─────────────────────────────────────────────────

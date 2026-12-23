@@ -1,0 +1,222 @@
+// =============================================================================
+// Media Lab Bookings – Buchungsformular in den macoffice-Tokens
+// =============================================================================
+// Das Plugin-CSS bringt eigene feste Farben mit (nur Light) und wird NACH dem Theme
+// geladen (erst beim Rendern des Shortcodes). Deshalb überall "body" davor.
+// =============================================================================
+
+@use '../abstracts' as *;
+
+body .mlb-booking-form {
+    --mlb-color-primary:      var(--color-primary);
+    --mlb-color-primary-dk:   var(--color-primary-dark);
+    --mlb-color-text:         var(--color-text);
+    --mlb-color-label:        var(--color-text);
+    --mlb-color-border:       var(--color-border);
+    --mlb-color-border-focus: var(--color-primary);
+    --mlb-color-bg-input:     var(--color-input-bg);
+    --mlb-color-success-bg:   var(--notification-success-bg);
+    --mlb-color-success:      var(--notification-success-text);
+    --mlb-color-error-bg:     var(--notification-error-bg);
+    --mlb-color-error:        var(--notification-error-text);
+    --mlb-color-disabled:     var(--color-hover-bg);
+    --mlb-color-disabled-txt: var(--color-text-muted);
+    --mlb-radius:             #{$radius-md};
+    --mlb-shadow-focus:       0 0 0 4px color-mix(in srgb, var(--color-primary) 12%, transparent);
+
+    margin: $spacing-3 0 $spacing-6;
+
+    // Pflichtstern und Link als rote Schrift (im Dunkeln heller als die Füllfarbe)
+    .mlb-form__label--required::after,
+    .mlb-form__required-mark,
+    .mlb-form__checkbox-text a { color: var(--color-primary-text); }
+
+    // "Personenanzahl" ergibt bei Reparatur/Beratung keinen Sinn: Feld ausblenden,
+    // der Standardwert 1 wird weiterhin mitgeschickt.
+    .mlb-form__step--service .mlb-form__row { grid-template-columns: 1fr; }
+    .mlb-form__step--service .mlb-form__field:nth-child(2) { display: none; }
+
+    // Absendebutton wie in den Kontaktformularen (_contact-form-7.scss)
+    .mlb-form__button {
+        @include btn-base;
+        @include btn-primary;
+
+        font-family: inherit;
+
+        &:disabled { transform: none; box-shadow: none; }
+    }
+
+    // Datenschutz-Zustimmung wie das Acceptance-Feld in den Kontaktformularen
+    .mlb-form__checkbox-label {
+        gap:           $spacing-2;
+        padding:       $spacing-3 $spacing-4;
+        background:    var(--color-hover-bg);
+        border:        1px solid var(--color-border);
+        border-radius: $radius-md;
+        color:         var(--color-text-muted);
+        font-size:     $font-size-sm;
+        font-weight:   400;
+        line-height:   1.6;
+
+        @include respond-below('md') { padding: $spacing-2; }
+    }
+
+    .mlb-form__checkbox {
+        width:        18px;
+        height:       18px;
+        margin:       2px 0 0;
+        accent-color: var(--color-primary);
+    }
+
+    .mlb-form__checkbox-text a:hover { text-decoration: none; }
+
+    .mlb-form__privacy-note { color: var(--color-text-muted); }
+
+    .mlb-form__success {
+        border-color: var(--notification-success-border);
+    }
+
+    .mlb-form__success-icon {
+        background: var(--notification-success-border);
+        color:      var(--color-black);
+    }
+
+    .mlb-form__success-message { color: var(--color-text); }
+
+    .mlb-form__error-global { border-color: var(--notification-error-border); }
+}
+
+// ── Datepicker (flatpickr hängt am <body>, außerhalb des Formulars) ──────────
+
+body .flatpickr-calendar {
+    background: var(--color-card-bg);
+    box-shadow: $shadow-xl;
+    border:     1px solid var(--color-border);
+
+    // kleine Spitze am Feld
+    &.arrowTop::before    { border-bottom-color: var(--color-border); }
+    &.arrowTop::after     { border-bottom-color: var(--color-card-bg); }
+    &.arrowBottom::before { border-top-color: var(--color-border); }
+    &.arrowBottom::after  { border-top-color: var(--color-card-bg); }
+
+    .flatpickr-month,
+    .flatpickr-current-month input.cur-year,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    span.flatpickr-weekday,
+    .flatpickr-weekdays {
+        background: var(--color-card-bg);
+        color:      var(--color-text);
+        fill:       var(--color-text);
+    }
+
+    .flatpickr-prev-month,
+    .flatpickr-next-month {
+        color: var(--color-text);
+        fill:  var(--color-text);
+
+        &:hover svg { fill: var(--color-primary-text); }
+    }
+
+    .numInputWrapper span.arrowUp::after   { border-bottom-color: var(--color-text); }
+    .numInputWrapper span.arrowDown::after { border-top-color: var(--color-text); }
+
+    .flatpickr-day {
+        color: var(--color-text);
+
+        &:hover,
+        &:focus { background: var(--color-hover-bg); border-color: var(--color-hover-bg); }
+
+        &.today { border-color: var(--color-primary); }
+
+        &.selected,
+        &.selected:hover {
+            background:   var(--color-primary);
+            border-color: var(--color-primary);
+            color:        var(--color-on-primary);
+        }
+
+        &.prevMonthDay,
+        &.nextMonthDay { color: var(--color-text-muted); }
+
+        &.flatpickr-disabled,
+        &.flatpickr-disabled:hover {
+            background:      transparent;
+            border-color:    transparent;
+            color:           var(--color-text-light);
+            opacity:         0.5;
+            text-decoration: line-through;
+        }
+    }
+}
+
+// ── Menüpunkt als Button (CSS-Klasse "menu-item--cta" im Menü-Editor) ────────
+
+@include respond-to('lg') {
+    header.site-header .primary-menu > ul > li.menu-item.menu-item--cta > a {
+        margin-left:   $spacing-2;
+        border-radius: $radius-2xl;
+        background:    var(--color-primary);
+        color:         var(--color-on-primary);
+        white-space:   nowrap;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--color-primary-dark);
+            color:      var(--color-on-primary);
+        }
+    }
+}
+
+body .mobile-menu > ul > li.menu-item.menu-item--cta > a {
+    width:         fit-content;
+    margin:        $spacing-2 auto;
+    padding-inline: $spacing-4;
+    border-radius: $radius-2xl;
+    background:    var(--color-primary);
+    color:         var(--color-on-primary);
+}
+
+// ── Derselbe Menüpunkt als Button in der mobilen Kopfzeile (header.php) ──────
+// Logo und Händler-Zeichen werden etwas kleiner, damit der Button neben den Burger passt.
+
+.header-cta { display: none; }
+
+@include respond-below('lg') {
+    header.site-header .header-cta {
+        display:         inline-flex;
+        flex-shrink:     0;
+        align-items:     center;
+        min-height:      2.5rem;
+        margin-left:     auto;
+        padding-inline:  calc(#{$spacing-1} * 1.5);
+        border-radius:   $radius-2xl;
+        background:      var(--color-primary);
+        color:           var(--color-on-primary);
+        font-size:       var(--text-sm);
+        font-weight:     $font-weight-bold;
+        text-decoration: none;
+    }
+
+    header.site-header .site-navigation:has(.header-cta) {
+        gap: $spacing-1;
+
+        .mobile-menu-toggle { margin-left: 0; }
+    }
+}
+
+@include respond-below('sm') {
+    header.site-header .site-navigation:has(.header-cta) {
+        .site-logo__img { width: 7.25rem; }
+
+        .site-header__certificates {
+            --certificates-height: 1.15rem;
+
+            padding-left: $spacing-1;
+        }
+    }
+}
+
+// Sehr schmale Geräte: hier ist für das Händler-Zeichen kein Platz mehr
+@media (max-width: 359px) {
+    header.site-header .site-navigation:has(.header-cta) .site-header__certificates { display: none; }
+}

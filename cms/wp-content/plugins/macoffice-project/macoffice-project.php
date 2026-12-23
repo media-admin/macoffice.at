@@ -57,6 +57,8 @@ function macoffice_project_init() {
     require_once MACOFFICE_PROJECT_PATH . 'inc/taxonomies.php';
     require_once MACOFFICE_PROJECT_PATH . 'inc/acf-config.php';
     require_once MACOFFICE_PROJECT_PATH . 'inc/content-shortcodes.php';
+    // Media Lab Bookings: Datepicker lokal ausliefern.
+    require_once MACOFFICE_PROJECT_PATH . 'inc/bookings.php';
     require_once MACOFFICE_PROJECT_PATH . 'inc/navigation.php';
     if (class_exists('WooCommerce')) {
         require_once MACOFFICE_PROJECT_PATH . 'inc/shop.php';

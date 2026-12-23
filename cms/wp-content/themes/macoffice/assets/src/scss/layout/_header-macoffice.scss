@@ -55,8 +55,10 @@ body .mobile-menu {
     // aus, nicht an der Logo-Unterkante (die Klammer im Logo ragt ca. 11px unter den Schriftzug).
     // Link-Padding unten 11px + ca. 7px Zeilenabstand/Unterlänge = Schriftunterkante ca. 18px über der Logo-Unterkante
     // (= Oberkante des Schriftzugs "macs work easier"). Zum Feinjustieren nur diesen Padding-Wert ändern.
+    // margin-bottom hebt die Menüzeile an, damit der Termin-Button nicht auf der Logo-Unterkante aufsitzt.
     header.site-header .primary-menu {
-        margin-left: $spacing-6;
+        margin-left:   $spacing-6;
+        margin-bottom: $spacing-1;
     }
 
     header.site-header .primary-menu > ul > li > a {
@@ -71,8 +73,26 @@ body .mobile-menu {
     // Suche und Umschalter: Unterkante 8px über der Logo-Unterkante
     header.site-header .site-header__actions {
         align-self:    flex-end;
-        margin-bottom: $spacing-1;
+        margin-bottom: calc(#{$spacing-1} * 1.5);
     }
+}
+
+// Kleinere Desktop-Breiten: Menü enger setzen, damit alles in einer Zeile bleibt
+@media (min-width: 992px) and (max-width: 1439px) {
+    header.site-header .primary-menu { margin-left: $spacing-3; }
+
+    header.site-header .primary-menu > ul > li > a { padding-inline: calc(#{$spacing-1} * 1.5); }
+}
+
+@media (min-width: 992px) and (max-width: 1279px) {
+    header.site-header .primary-menu { margin-left: $spacing-2; }
+
+    header.site-header .primary-menu > ul > li > a { padding-inline: $spacing-1; }
+}
+
+// Darunter ist für die Händler-Zeichen kein Platz mehr
+@media (min-width: 992px) and (max-width: 1199px) {
+    header.site-header .site-header__certificates { display: none; }
 }
 
 // Top-Leiste: kompakt und einzeilig ab Desktop-Breite
@@ -237,4 +257,15 @@ body .mobile-menu {
         &:hover,
         &:focus-visible { color: var(--color-primary-text); }
     }
+}
+
+// Kontaktleiste auf kleineren Desktop-Breiten: enger, ganz unten ohne Adresse (steht im Footer),
+// sonst werden "Fernwartung" und die Social-Icons rechts abgeschnitten.
+@media (min-width: 992px) and (max-width: 1279px) {
+    .top-header .top-header__inner,
+    .top-header .top-header__contact { gap: $spacing-2; }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .top-header .top-header__address { display: none; }
 }

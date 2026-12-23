@@ -220,3 +220,5 @@ Internetartikel*.xlsx
 *.xlsx
 *.xls
 dbs*.sql
+
+.htaccess.wpfc.lock

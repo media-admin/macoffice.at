@@ -356,6 +356,22 @@ if ( function_exists( 'get_field' ) && get_field( 'top_header_enable', 'option' 
             <?php endif; ?>
         </div>
 
+        <?php
+        // Button in der mobilen Kopfzeile: Ziel ist der Menüpunkt mit der CSS-Klasse "menu-item--cta"
+        // im Hauptmenü, die Adresse wird also nur dort gepflegt.
+        $cta_locations = get_nav_menu_locations();
+        $cta_items     = ! empty( $cta_locations['primary'] ) ? (array) wp_get_nav_menu_items( $cta_locations['primary'] ) : array();
+        foreach ( $cta_items as $cta_item ) :
+            if ( ! in_array( 'menu-item--cta', (array) $cta_item->classes, true ) ) :
+                continue;
+            endif;
+            ?>
+            <a class="header-cta" href="<?php echo esc_url( $cta_item->url ); ?>" aria-label="<?php echo esc_attr( wp_strip_all_tags( $cta_item->title ) ); ?>"><?php esc_html_e( 'Termin', 'macoffice' ); ?></a>
+            <?php
+            break;
+        endforeach;
+        ?>
+
         <!-- Mobile Toggle -->
         <button class="mobile-menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
             <span></span>
